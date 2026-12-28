@@ -46,9 +46,9 @@ const dias=(a,b)=>Math.round((new Date(b+"T12:00")-new Date(a+"T12:00"))/864e5);
 
 // Pesos que se pueden armar por mancuerna, con los discos de cada lado. Un par necesita cuatro discos iguales; una sola, dos.
 function pesosDe(x){if(!S.discos.length)return Array.from({length:Math.max(1,Math.floor(S.maxkg))},(_,i)=>({kg:i+1,l:null}));
-  const k=x.uno?2:4,m=new Map([[S.barra,[]]]);for(const {kg,c} of [...S.discos].sort((a,b)=>b.kg-a.kg)){const n=Math.min(6,Math.floor(c/k));for(const [t,l] of [...m])for(let i=1;i<=n;i++){const p=Math.round((t+2*kg*i)*100)/100,nl=[...l,...Array(i).fill(kg)];if(!m.has(p)||m.get(p).length>nl.length)m.set(p,nl)}}
-  return[...m].map(([kg,l])=>({kg,l})).filter(p=>p.kg>0&&p.kg<=80).sort((a,b)=>a.kg-b.kg)}
-const lado=(x,kg)=>{const p=pesosDe(x).find(p=>Math.abs(p.kg-kg)<.01);return!p?"No se puede armar con los discos cargados.":p.l?(p.l.length?`Por lado: ${p.l.map(v=>fmt(v,2)).join(" + ")} kg`:"Solo la barra"):""};
+  const k=x.uno?2:4,m=new Map([[S.barra,[]]]);for(const {kg,c} of [...S.discos].sort((a,b)=>b.kg-a.kg)){const n=Math.min(10,Math.floor(c/k));for(const [t,l] of [...m])for(let i=1;i<=n;i++){const p=Math.round((t+2*kg*i)*100)/100,nl=[...l,...Array(i).fill(kg)];if(!m.has(p)||m.get(p).length>nl.length)m.set(p,nl)}}
+  return[...m].map(([kg,l])=>({kg,l})).filter(p=>p.kg>0&&p.kg<=200).sort((a,b)=>a.kg-b.kg)}
+const lado=(x,kg)=>{const p=pesosDe(x).find(p=>Math.abs(p.kg-kg)<.01);return!p?(kg>(pesosDe(x).at(-1)?.kg||0)?"Más que los discos cargados en Ajustes":"No se puede armar con los discos cargados."):p.l?(p.l.length?`Por lado: ${p.l.map(v=>fmt(v,2)).join(" + ")} kg`:"Solo la barra"):""};
 
 // Vuelta gradual: dos semanas con una serie menos al empezar o después de tres semanas sin entrenar
 function gradual(day){if(!S.grad)return false;const d=Object.keys(S.train).filter(k=>k<=day&&Object.keys(S.train[k]).length).sort();if(!d.length||dias(d.at(-1),day)>21)return true;let i=d.length-1;while(i>0&&dias(d[i-1],d[i])<=21)i--;return dias(d[i],day)<14}
@@ -63,7 +63,7 @@ function sugerir(x,day){const last=sessions(x.id).filter(s=>s.d<day).at(-1),W=x.
   if(!last)return{kg:W.length?inicial(x,W):0,r:()=>x.lo,txt:x.t==="kg"?"Primera vez: elegir un peso cómodo que deje 2 o 3 repeticiones de reserva.":"Primera vez: parar antes de perder la técnica."};
   const s=last.s,full=s.length>=Math.min(x.sr,2)&&s.every(v=>v.r>=x.hi),lim=s.some(v=>v.e===3),fac=s.every(v=>v.e===1)&&s.every(v=>v.r>=x.lo),mas=i=>Math.min(x.hi,(s[Math.min(i,s.length-1)].r||x.lo)+top*(fac?4:1)),dif=x.dif&&ex(x.dif);
   if(x.t!=="kg"){if(full&&!lim)return{kg:0,r:()=>x.hi,txt:dif?`Objetivo cumplido. Conviene pasar a ${dif.n.toLowerCase()}.`:"Objetivo cumplido: hacerlo más lento.",dif:x.dif};return{kg:0,r:mas,txt:`Buscar ${top===5?"5 segundos":"una repetición"} más por serie, hasta ${x.hi} ${u}.`}}
-  const kg=Math.min(...s.map(v=>v.kg)),sube=W.find(p=>p.kg>kg+.01),baja=W.filter(p=>p.kg<kg-.01).at(-1),igual=W.some(p=>Math.abs(p.kg-kg)<.01)?kg:(baja||W[0]).kg;
+  const kg=Math.min(...s.map(v=>v.kg));if(kg>W.at(-1).kg+.01)W.push({kg},{kg:kg+2.5});const sube=W.find(p=>p.kg>kg+.01),baja=W.filter(p=>p.kg<kg-.01).at(-1),igual=W.some(p=>Math.abs(p.kg-kg)<.01)?kg:(baja||W[0]).kg;
   if(dias(last.d,day)>21){const p=W.filter(p=>p.kg<=kg*.85).at(-1)||W[0];return{kg:p.kg,r:()=>x.lo,txt:`Pasaron más de tres semanas: retomar con ${fmt(p.kg,2)} kg.`}}
   const mr=Math.min(...s.map(v=>v.r)),pr=sube?paraSubir(x,kg,sube.kg):0;
   if(sube&&!lim&&s.length>=Math.min(x.sr,2)&&(mr>=pr||fac&&(sube.kg/kg<=1.2||mr>=x.hi))){const n=Math.max(4,Math.min(x.lo,Math.floor((kg*(1+mr/30)/sube.kg-1)*30)));return{kg:sube.kg,r:()=>n,txt:`Subir a ${fmt(sube.kg,2)} kg${n<x.lo?`. Es un salto grande: alcanza con ${n} repeticiones`:""}.`}}
