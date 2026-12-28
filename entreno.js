@@ -26,7 +26,8 @@ cerrado:["Flexiones con manos juntas",3,5,15,"rep","Codos cerca del cuerpo. Con 
 crunch:["Abdominales cortos",3,10,20,"rep","Despegar los hombros sin tirar del cuello.",["Abdomen"],{d:45}],
 granjero:["Caminata con mancuernas",3,20,60,"seg","Espalda erguida, pasos cortos.",["Espalda","Abdomen"],{d:60}],
 sentlibre:["Sentadilla sin peso",3,10,20,"rep","Talones apoyados, bajar hasta donde sea cómodo.",["Cuádriceps","Glúteos"],{dif:"goblet",d:60}]};
-const RUT={A:["goblet","piso","remo1","hombros","curl","plancha"],B:["rumano","flex","remo2","zanc","lat","tri"]};
+const RUT={A:["piso","remo1","hombros","apert","curl","plancha"],B:["flex","remo2","lat","tri","pajaros","crunch"]};
+const PIERNA=["Cuádriceps","Isquiotibiales","Glúteos","Gemelos"];
 const MUS=["Pecho","Espalda","Hombros","Bíceps","Tríceps","Cuádriceps","Isquiotibiales","Glúteos","Gemelos","Abdomen"],ESF=["","Fácil","Justa","Al límite"];
 function ex(id){const c=CAT[id];if(c){const[n,sr,lo,hi,t,ind,m,o]=c;return{id,n,sr,lo,hi,t,ind,m,...o}}
   const p=S.exs.find(e=>e[0]===id);return p?{id,n:p[1],sr:p[2],lo:p[3],hi:p[4],t:p[5],ind:p[6]||"",m:p[7]?[p[7]]:[],d:75}:null}
@@ -75,7 +76,7 @@ function vTrain(){cerrarVieja();if(S.enc)return vSes();
   <button class="pri w" data-a="eIni" data-v="${r}">Comenzar rutina ${r}</button>
   ${ids.map(id=>{const x=ex(id);return `<button class="it" data-a="eEx" data-v="${esc(id)}"><span><b>${esc(x.n)}</b><span class="mu">${sugerir(x,td).txt}</span></span><span class="r num mu">${series(x,td)} × ${x.lo}–${x.hi}${x.t==="seg"?" s":""}</span></button>`}).join("")}
   <div class="two"><button data-a="eRut" data-v="${r}">Editar rutina</button><button data-a="eEq">Mis pesos</button></div>
-  <h3>Series por músculo, últimos 7 días</h3><div class="card" style="margin-top:0">${ds.length?MUS.map(m=>`<div class="ms num"><span>${m}</span><div class="bar"><i style="width:${Math.min(100,(mu[m]||0)*10)}%"></i></div><b>${fmt(mu[m]||0)}</b></div>`).join("")+`<p class="mu" style="margin-top:10px">La barra se completa con 10 series semanales, una referencia general. Al volver, con menos también se progresa.</p>`:`<p class="mu">Aparece al registrar el primer entrenamiento.</p>`}</div>
+  <h3>Series por músculo, últimos 7 días</h3><div class="card" style="margin-top:0">${ds.length?MUS.filter(m=>mu[m]||!PIERNA.includes(m)).map(m=>`<div class="ms num"><span>${m}</span><div class="bar"><i style="width:${Math.min(100,(mu[m]||0)*10)}%"></i></div><b>${fmt(mu[m]||0)}</b></div>`).join("")+`<p class="mu" style="margin-top:10px">La barra se completa con 10 series semanales, una referencia general. Al volver, con menos también se progresa.</p>`:`<p class="mu">Aparece al registrar el primer entrenamiento.</p>`}</div>
   <h3>Historial</h3>${ds.length?ds.slice(-6).reverse().map(filaSes).join(""):`<p class="mu">Sin entrenamientos registrados.</p>`}
   <div class="two">${ds.length>6?`<button data-a="eHis">Ver todo</button>`:""}<button data-a="eOtro">Cargar otro día</button></div>
   <p class="mu" style="margin-top:14px">Los kilos se registran por mancuerna. Ante dolor en una articulación, detener el ejercicio.</p>`}

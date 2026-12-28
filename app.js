@@ -1,5 +1,5 @@
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
-const KEY="magro-v1",DEF={v:1,meta:105,kcal:2350,alto:0,edad:0,sexo:"",act:1.45,corte:8,maxkg:10,log:{},mine:[],have:[],peso:{},rut:{},barra:0,discos:[],desc:90,grad:true,lento:{},ses:{},enc:null,rinde:{},modo:"cocido",combos:[],uni:{},bk:"",bkNo:"",train:{},exs:[]};
+const KEY="magro-v1",DEF={v:2,meta:105,kcal:2350,alto:0,edad:0,sexo:"",act:1.45,corte:8,maxkg:10,log:{},mine:[],have:[],peso:{},rut:{},barra:0,discos:[],desc:90,grad:true,lento:{},ses:{},enc:null,rinde:{},modo:"cocido",combos:[],uni:{},bk:"",bkNo:"",train:{},exs:[]};
 let S=structuredClone(DEF);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
 const norm=s=>String(s).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
@@ -9,6 +9,8 @@ const isObj=o=>o&&typeof o==="object"&&!Array.isArray(o);
 function load(d){if(!isObj(d)||!isObj(d.log))throw 0;const o={...structuredClone(DEF),...d};
   for(const k in DEF)if(Array.isArray(DEF[k])!==Array.isArray(o[k])||typeof DEF[k]!==typeof o[k])o[k]=structuredClone(DEF[k]);return o}
 let danado=false;try{const t=localStorage.getItem(KEY);if(t)try{S=load(JSON.parse(t))}catch(e){danado=true;localStorage.setItem(KEY+"-recuperar-"+Date.now(),t)}}catch(e){}
+// Versión 2: rutinas sin ejercicios de pierna (siguen disponibles para agregar)
+if((S.v||1)<2){for(const q in S.rut)S.rut[q]=S.rut[q].filter(i=>!["goblet","rumano","zanc","bulgara","rumano1","sentlibre"].includes(i));for(const q in S.rut)if(!S.rut[q].length)delete S.rut[q];S.v=2}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast("No se pudo guardar en el teléfono")}};
 let tt;function toast(m,deshacer){const t=$("#toast");t.textContent=m;const pd=$("#dlg");(pd.open?pd:document.body).append(t);t.classList.toggle("act",!!deshacer);if(deshacer){const b=document.createElement("button");b.textContent="Deshacer";b.onclick=()=>{t.classList.remove("on","act");deshacer()};t.append(b)}t.classList.add("on");clearTimeout(tt);tt=setTimeout(()=>t.classList.remove("on","act"),deshacer?6000:2000)}
 // Borra y ofrece volver atrás
