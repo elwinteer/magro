@@ -11,3 +11,6 @@ console.log("## posibles pastas, arroces o legumbres sin tipo:",P.filter(p=>{con
 
 const J={};for(const p of P){const f=c.R.fromProd(p),k=c.R.clase(f)[1];if(k==="neutro")continue;const a=[...c.R.combina(f,1)].join(" ")||"-",b=[...c.R.combina(f,2)].join(" ")||"-";(J[`almuerzo: ${a} / merienda: ${b}`]||=[]).push(p[1])}
 for(const g of Object.keys(J).sort((a,b)=>J[b].length-J[a].length)){const l=J[g];console.log(`@@ ${g} (${l.length}) | `+l.filter((_,i)=>i%Math.ceil(l.length/45)===0).join(" ; "))}
+
+const D2={};let con=0;for(const p of P){const f=c.R.fromProd(p);if(!f.cg)continue;con++;const x=c.R.clase({...f,cg:undefined})[1],y=c.R.clase(f)[1];if(x!==y&&!c.R.tipo(f))(D2[`${x} -> ${y} (categoría ${f.cg})`]||=[]).push(p[1])}
+console.log("## con categoría:",con);for(const g of Object.keys(D2).sort((a,b)=>D2[b].length-D2[a].length).slice(0,40)){const l=D2[g];console.log(`%% ${g}: ${l.length} | `+l.filter((_,i)=>i%Math.ceil(l.length/9)===0).join(" ; "))}

@@ -51,7 +51,7 @@ let prods=null,prodP=null,prodIdx=[];
 const ALIAS={fideos:"fideos pasta",fresca:"fideos pasta fresca",rellena:"pasta rellena",integral:"arroz",legumbres:"legumbres"};
 const loadProds=()=>prodP||=fetch("productos.json").then(r=>r.ok?r.json():[]).then(a=>{prods=Array.isArray(a)?a:[];prodIdx=prods.map(p=>({n:p[1],al:ALIAS[tipo(fromProd(p))]||"",p}));return prods}).catch(()=>{prodP=null;return[]});
 const uSrv=(t,g)=>{const m=String(t||"").match(/(\d+(?:[.,]\d+)?)\s*(?:unidad|galletit|u\b|un\b|rebanad|feta|bombon|alfajor|barrita|tostad|rodaja|caramelo|bizcoch)/i),n=m&&num(m[1]);return n&&g?g/n:0};
-const fromProd=([,n,s,k,p,c,f,tags,x,un])=>{const g=s||100,z=g/100;return{n,u:"porción",g,k:k*z,p:p*z,c:c*z,f:f*z,src:1,tags:tags||"",...Object.fromEntries(EXT.map((e,i)=>[e,x?.[i]]).filter(e=>e[1]!=null).map(([e,v])=>[e,v*z])),...(un&&s?{uw:s/un}:{})}};
+const fromProd=([,n,s,k,p,c,f,tags,x,un,cg])=>{const g=s||100,z=g/100;return{n,u:"porción",g,k:k*z,p:p*z,c:c*z,f:f*z,src:1,tags:tags||"",...(cg?{cg}:{}),...Object.fromEntries(EXT.map((e,i)=>[e,x?.[i]]).filter(e=>e[1]!=null).map(([e,v])=>[e,v*z])),...(un&&s?{uw:s/un}:{})}};
 
 // HOY
 // Reparto orientativo: 30 % de las calorías en grasas y el resto, descontada la proteína, en carbohidratos

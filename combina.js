@@ -31,8 +31,8 @@ const VA={mano:"ens",sopa:"pan",guiso:"pan ens",completo:"ens",palta:"pan huevo"
  ensalada:"pollo carne atun huevo papa arroz pan",papa:"pollo carne huevo ens",legumbre:"arroz huevo atun ens",salsa:"pure papa arroz pasta ens",proteina:"arroz papa ens",
  carne:"pure papa arroz pasta ens pan",verdura:"pollo carne huevo arroz papa",otro:"ens"};
 const TIPOFAM={fideos:"pasta",fresca:"pasta",rellena:"completo",noquis:"pastasalsa",arroz:"arroz",integral:"arroz",quinoa:"arroz",cuscus:"arroz",polenta:"polenta",legumbres:"legumbre"};
-function familia(f){const t=f.src&&tipo(f);if(TIPOFAM[t])return TIPOFAM[t];const n=norm(f.n).split(" · ")[0],[c]=clase(f);if(["Salsas y agregados","Bebidas","Snacks","Suplementos","Otros"].includes(c))return"nada";
-  for(const[k,re]of FAM)if(re.test(n))return k==="condim"?"nada":k;
+function familia(f){const t=f.src&&tipo(f);if(TIPOFAM[t])return TIPOFAM[t];const t0=norm(f.n),n=t0.split(" · ")[0],[c]=clase(f);if(["Salsas y agregados","Bebidas","Snacks","Suplementos","Otros"].includes(c))return"nada";
+  for(const v of f.src?[n,t0]:[n])for(const[k,re]of FAM)if(re.test(v))return k==="condim"?"nada":k;
   return c==="Verduras y guarniciones"?"verdura":c==="Carnes y pescados"||c==="Platos"&&f.cat&&f.p*4/f.k>.32?"carne":f.cat||f.src?"otro":"nada"}
 // Desayuno, merienda, aperitivo y comidas livianas
 const AV=/^avena(?! (con|nocturna))/;
