@@ -1,34 +1,40 @@
 // ENTRENAMIENTO. CAT: nombre, series, rep. mín, máx, tipo (kg | rep | seg), indicación, músculos (el primero es el principal), opciones
+// w: peso inicial sugerido, como fracción del máximo disponible
 // uno: usa una sola mancuerna · dif: variante más exigente · d: descanso en segundos
 const CAT={
 goblet:["Sentadilla con mancuerna",3,8,12,"kg","Mancuerna contra el pecho, espalda recta.",["Cuádriceps","Glúteos"],{uno:1,dif:"bulgara",d:90}],
 piso:["Press de pecho en el piso",3,8,12,"kg","Codos a 45 grados del cuerpo.",["Pecho","Tríceps"],{dif:"flexpies",d:90}],
-remo1:["Remo a una mano",3,8,12,"kg","Apoyar una mano y llevar el codo hacia la cadera. Repeticiones por brazo.",["Espalda","Bíceps"],{uno:1,d:75}],
-hombros:["Press de hombros",3,8,12,"kg","Abdomen firme, sin arquear la espalda.",["Hombros","Tríceps"],{d:90}],
-curl:["Curl de bíceps",2,10,15,"kg","Codos quietos, bajar controlado.",["Bíceps"],{d:60}],
+remo1:["Remo a una mano",3,8,15,"kg","Apoyar una mano y llevar el codo hacia la cadera. Repeticiones por brazo.",["Espalda","Bíceps"],{uno:1,d:75,w:.65}],
+hombros:["Press de hombros",3,8,15,"kg","Abdomen firme, sin arquear la espalda.",["Hombros","Tríceps"],{d:90,w:.45}],
+curl:["Curl de bíceps",3,8,15,"kg","Codos quietos, bajar controlado.",["Bíceps","Antebrazos"],{d:75,w:.45}],
 plancha:["Plancha",3,20,60,"seg","Cuerpo en línea recta.",["Abdomen"],{dif:"planchalat",d:45}],
 rumano:["Peso muerto rumano",3,8,12,"kg","Cadera hacia atrás, espalda recta, rodillas apenas flexionadas.",["Isquiotibiales","Glúteos"],{dif:"rumano1",d:90}],
 flex:["Flexiones de brazos",3,6,20,"rep","Con las rodillas apoyadas si hace falta.",["Pecho","Tríceps"],{dif:"flexpies",d:75}],
-remo2:["Remo inclinado a dos manos",3,8,12,"kg","Torso inclinado y firme.",["Espalda","Bíceps"],{d:90}],
+remo2:["Remo inclinado a dos manos",3,8,15,"kg","Torso inclinado y firme.",["Espalda","Bíceps"],{d:90,w:.65}],
 zanc:["Zancadas",3,8,12,"kg","Repeticiones por pierna.",["Cuádriceps","Glúteos"],{dif:"bulgara",d:90}],
-lat:["Elevaciones laterales",2,10,15,"kg","Hasta la altura del hombro, sin impulso.",["Hombros"],{d:60}],
-tri:["Extensión de tríceps",2,10,15,"kg","Una mancuerna con ambas manos, codos apuntando al techo.",["Tríceps"],{uno:1,d:60}],
+lat:["Elevaciones laterales",3,12,20,"kg","Hasta la altura del hombro, sin impulso.",["Hombros"],{d:60,w:.2}],
+tri:["Extensión de tríceps",3,8,15,"kg","Una mancuerna con ambas manos, codos apuntando al techo.",["Tríceps"],{uno:1,d:75,w:.45}],
 bulgara:["Sentadilla búlgara",3,8,12,"kg","Pie de atrás apoyado en una silla firme. Repeticiones por pierna.",["Cuádriceps","Glúteos"],{d:90}],
 rumano1:["Peso muerto a una pierna",3,8,12,"kg","Cadera nivelada, apoyarse en la pared si hace falta. Repeticiones por pierna.",["Isquiotibiales","Glúteos"],{uno:1,d:90}],
-flexpies:["Flexiones con pies elevados",3,6,15,"rep","Pies sobre una silla firme, cuerpo en línea recta.",["Pecho","Tríceps"],{d:90}],
+flexpies:["Flexiones con pies elevados",2,8,20,"rep","Pies sobre una silla firme, cuerpo en línea recta.",["Pecho","Tríceps"],{d:90}],
 planchalat:["Plancha lateral",3,15,45,"seg","Cadera arriba. Segundos por lado.",["Abdomen"],{d:45}],
 puente:["Puente de glúteos",3,10,15,"kg","Mancuerna sobre la cadera, pausa de un segundo arriba.",["Glúteos","Isquiotibiales"],{uno:1,d:75}],
 gemelos:["Elevación de talones",3,12,20,"kg","Subir y bajar completo, sin rebote.",["Gemelos"],{d:45}],
 apert:["Aperturas en el piso",2,10,15,"kg","Codos apenas flexionados, bajar despacio.",["Pecho"],{d:60}],
-pajaros:["Vuelos posteriores",2,10,15,"kg","Torso inclinado, abrir los brazos sin impulso.",["Hombros","Espalda"],{d:60}],
-martillo:["Curl martillo",2,10,15,"kg","Palmas enfrentadas, codos quietos.",["Bíceps"],{d:60}],
-cerrado:["Flexiones con manos juntas",3,5,15,"rep","Codos cerca del cuerpo. Con las rodillas apoyadas si hace falta.",["Tríceps","Pecho"],{d:75}],
+pajaros:["Vuelos posteriores",2,12,20,"kg","Torso inclinado, abrir los brazos sin impulso.",["Hombros","Espalda"],{d:60,w:.2}],
+martillo:["Curl martillo",2,8,15,"kg","Palmas enfrentadas, codos quietos.",["Bíceps","Antebrazos"],{d:60,w:.45}],
+cerrado:["Flexiones con manos juntas",3,8,20,"rep","Manos bajo el pecho y codos cerca del cuerpo.",["Tríceps","Pecho"],{d:75}],
+conc:["Curl concentrado",3,8,15,"kg","Sentado, codo apoyado en el muslo. Repeticiones por brazo.",["Bíceps"],{uno:1,d:60,w:.4}],
+frances:["Extensión de tríceps en el piso",3,8,15,"kg","Acostado, codos fijos apuntando al techo.",["Tríceps"],{d:75,w:.35}],
+muneca:["Curl de muñeca",2,12,20,"kg","Antebrazos apoyados en los muslos, recorrido completo.",["Antebrazos"],{d:45,w:.4}],
+invertido:["Curl invertido",2,10,15,"kg","Palmas hacia abajo, muñecas firmes.",["Antebrazos","Bíceps"],{d:60,w:.25}],
 crunch:["Abdominales cortos",3,10,20,"rep","Despegar los hombros sin tirar del cuello.",["Abdomen"],{d:45}],
 granjero:["Caminata con mancuernas",3,20,60,"seg","Espalda erguida, pasos cortos.",["Espalda","Abdomen"],{d:60}],
 sentlibre:["Sentadilla sin peso",3,10,20,"rep","Talones apoyados, bajar hasta donde sea cómodo.",["Cuádriceps","Glúteos"],{dif:"goblet",d:60}]};
-const RUT={A:["piso","remo1","hombros","apert","curl","plancha"],B:["flex","remo2","lat","tri","pajaros","crunch"]};
-const PIERNA=["Cuádriceps","Isquiotibiales","Glúteos","Gemelos"];
-const MUS=["Pecho","Espalda","Hombros","Bíceps","Tríceps","Cuádriceps","Isquiotibiales","Glúteos","Gemelos","Abdomen"],ESF=["","Fácil","Justa","Al límite"];
+// Prioridad: brazos, después hombros; espalda para sostener y poco pecho. Lo principal va primero.
+const RUT={A:["hombros","curl","cerrado","remo1","lat","martillo"],B:["remo2","tri","conc","pajaros","flexpies","muneca"]};
+
+const MUS=["Pecho","Espalda","Hombros","Bíceps","Tríceps","Antebrazos","Cuádriceps","Isquiotibiales","Glúteos","Gemelos","Abdomen"],ESF=["","Fácil","Justa","Al límite"];
 function ex(id){const c=CAT[id];if(c){const[n,sr,lo,hi,t,ind,m,o]=c;return{id,n,sr,lo,hi,t,ind,m,...o}}
   const p=S.exs.find(e=>e[0]===id);return p?{id,n:p[1],sr:p[2],lo:p[3],hi:p[4],t:p[5],ind:p[6]||"",m:p[7]?[p[7]]:[],d:75}:null}
 const allEx=()=>[...Object.keys(CAT),...S.exs.map(e=>e[0])].map(ex);
@@ -46,11 +52,12 @@ const lado=(x,kg)=>{const p=pesosDe(x).find(p=>Math.abs(p.kg-kg)<.01);return!p?"
 
 // Vuelta gradual: dos semanas con una serie menos al empezar o después de tres semanas sin entrenar
 function gradual(day){if(!S.grad)return false;const d=Object.keys(S.train).filter(k=>k<=day&&Object.keys(S.train[k]).length).sort();if(!d.length||dias(d.at(-1),day)>21)return true;let i=d.length-1;while(i>0&&dias(d[i-1],d[i])<=21)i--;return dias(d[i],day)<14}
-const series=(x,day)=>gradual(day)?Math.max(1,x.sr-1):x.sr;
+const series=(x,day)=>{const n=gradual(day)?Math.max(1,x.sr-1):x.sr;return S.enc?.corta&&S.enc.day===day?Math.min(2,n):n};
+const minutos=(ids,day,max=9)=>Math.max(5,Math.round(ids.reduce((a,id)=>{const x=ex(id);return a+Math.min(max,series(x,day))*(45+(x.d||75))+30},0)/300)*5);
 
 // Sugerencia para hoy según la última vez, el esfuerzo y los pesos disponibles
 function sugerir(x,day){const last=sessions(x.id).filter(s=>s.d<day).at(-1),W=x.t==="kg"?pesosDe(x):[],u=x.t==="seg"?"segundos":"repeticiones",top=x.t==="seg"?5:1;
-  if(!last)return{kg:W.length?W[Math.floor((W.length-1)*.35)].kg:0,r:()=>x.lo,txt:x.t==="kg"?"Primera vez: elegir un peso cómodo que deje 2 o 3 repeticiones de reserva.":"Primera vez: parar antes de perder la técnica."};
+  if(!last)return{kg:W.length?(W.filter(p=>p.kg<=W.at(-1).kg*(x.w||.35)).at(-1)||W[0]).kg:0,r:()=>x.lo,txt:x.t==="kg"?"Primera vez: elegir un peso cómodo que deje 2 o 3 repeticiones de reserva.":"Primera vez: parar antes de perder la técnica."};
   const s=last.s,full=s.length>=Math.min(x.sr,2)&&s.every(v=>v.r>=x.hi),lim=s.some(v=>v.e===3),fac=s.every(v=>v.e===1)&&s.every(v=>v.r>=x.lo),mas=i=>Math.min(x.hi,(s[Math.min(i,s.length-1)].r||x.lo)+top),dif=x.dif&&ex(x.dif);
   if(x.t!=="kg"){if(full&&!lim)return{kg:0,r:()=>x.hi,txt:dif?`Objetivo cumplido. Conviene pasar a ${dif.n.toLowerCase()}.`:"Objetivo cumplido: hacerlo más lento.",dif:x.dif};return{kg:0,r:mas,txt:`Buscar ${top===5?"5 segundos":"una repetición"} más por serie, hasta ${x.hi} ${u}.`}}
   const kg=Math.min(...s.map(v=>v.kg)),sube=W.find(p=>p.kg>kg+.01),baja=W.filter(p=>p.kg<kg-.01).at(-1),igual=W.some(p=>Math.abs(p.kg-kg)<.01)?kg:(baja||W[0]).kg;
@@ -69,14 +76,14 @@ const mmss=s=>`${Math.floor(s/60)}:${String(s%60).padStart(2,"0")}`,fecha=d=>new
 
 // PANTALLA PRINCIPAL
 function vTrain(){cerrarVieja();if(S.enc)return vSes();
-  const td=key(today()),ds=Object.keys(S.train).sort().filter(d=>cuantas(d)),ld=ds.at(-1),de=d=>S.ses[d]?.rut||(Object.keys(S.train[d]).some(i=>RUT.B.includes(i))?"B":"A"),next=ld?(de(ld)==="A"?"B":"A"):"A",r=routine||next,ids=rutina(r),mu=musculos(),desc=ld&&ld!==td&&dias(ld,td)<2;
-  return `<h1>Entrenamiento</h1><p class="mu">${ld===td?"Entrenamiento de hoy registrado.":desc?`Último: ayer. Conviene descansar un día; la próxima es la rutina ${next}.`:`Próxima: rutina ${next}. Dos o tres sesiones por semana.`}</p>
+  const td=key(today()),ds=Object.keys(S.train).sort().filter(d=>cuantas(d)),ld=ds.at(-1),de=d=>S.ses[d]?.rut||(Object.keys(S.train[d]).some(i=>RUT.B.includes(i))?"B":"A"),next=ld?(de(ld)==="A"?"B":"A"):"A",r=routine||next,ids=rutina(r),mu=musculos(),desc=ld&&ld!==td&&dias(ld,td)<2,tres=desc&&ds.includes(key(shift(today(),-2)));
+  return `<h1>Entrenamiento</h1><p class="mu">${ld===td?"Entrenamiento de hoy registrado.":desc?tres?"Dos días seguidos de entrenamiento: hoy conviene descansar.":`Ayer hubo sesión. Con cansancio, conviene descansar hoy. Próxima: rutina ${next}.`:`Próxima: rutina ${next}. Tres o cuatro sesiones por semana.`}</p>
   ${seg([["A","Rutina A"],["B","Rutina B"]],r,"rout")}
   ${gradual(td)?`<div class="card"><b>Vuelta gradual</b><div class="mu">Una serie menos por ejercicio durante las primeras dos semanas.</div></div>`:""}
-  <button class="pri w" data-a="eIni" data-v="${r}">Comenzar rutina ${r}</button>
+  <button class="pri w" data-a="eIni" data-v="${r}">Comenzar rutina ${r} · ${minutos(ids,td)} min</button>${ids.length>4?`<button class="w" data-a="eCor" data-v="${r}">Versión corta · ${minutos(ids.slice(0,4),td,2)} min</button>`:""}
   ${ids.map(id=>{const x=ex(id);return `<button class="it" data-a="eEx" data-v="${esc(id)}"><span><b>${esc(x.n)}</b><span class="mu">${sugerir(x,td).txt}</span></span><span class="r num mu">${series(x,td)} × ${x.lo}–${x.hi}${x.t==="seg"?" s":""}</span></button>`}).join("")}
   <div class="two"><button data-a="eRut" data-v="${r}">Editar rutina</button><button data-a="eEq">Mis pesos</button></div>
-  <h3>Series por músculo, últimos 7 días</h3><div class="card" style="margin-top:0">${ds.length?MUS.filter(m=>mu[m]||!PIERNA.includes(m)).map(m=>`<div class="ms num"><span>${m}</span><div class="bar"><i style="width:${Math.min(100,(mu[m]||0)*10)}%"></i></div><b>${fmt(mu[m]||0)}</b></div>`).join("")+`<p class="mu" style="margin-top:10px">La barra se completa con 10 series semanales, una referencia general. Al volver, con menos también se progresa.</p>`:`<p class="mu">Aparece al registrar el primer entrenamiento.</p>`}</div>
+  <h3>Series por músculo, últimos 7 días</h3><div class="card" style="margin-top:0">${ds.length?MUS.filter(m=>mu[m]||["A","B"].some(q=>rutina(q).some(i=>ex(i).m.includes(m)))).map(m=>`<div class="ms num"><span>${m}</span><div class="bar"><i style="width:${Math.min(100,(mu[m]||0)*10)}%"></i></div><b>${fmt(mu[m]||0)}</b></div>`).join("")+`<p class="mu" style="margin-top:10px">La barra se completa con 10 series semanales, una referencia general. Al volver, con menos también se progresa.</p>`:`<p class="mu">Aparece al registrar el primer entrenamiento.</p>`}</div>
   <h3>Historial</h3>${ds.length?ds.slice(-6).reverse().map(filaSes).join(""):`<p class="mu">Sin entrenamientos registrados.</p>`}
   <div class="two">${ds.length>6?`<button data-a="eHis">Ver todo</button>`:""}<button data-a="eOtro">Cargar otro día</button></div>
   <p class="mu" style="margin-top:14px">Los kilos se registran por mancuerna. Ante dolor en una articulación, detener el ejercicio.</p>`}
@@ -96,7 +103,7 @@ function tic(){const E=S.enc;if(!E)return;const el=$("#tpo");if(el)el.textConten
 setInterval(tic,500);
 function vSes(){const E=S.enc;E.ids=E.ids.filter(ex);if(!E.ids.length){S.enc=null;return vTrain()}E.i=Math.min(E.i,E.ids.length-1);const id=E.ids[E.i],x=ex(id),h=S.train[E.day]?.[id]||[],n=series(x,E.day),g=sugerir(x,E.day),last=sessions(id).filter(s=>s.d<E.day).at(-1),k=id+h.length;pantalla();
   if(D?.k!==k)D={k,kg:h.at(-1)?.kg??g.kg,r:g.r(h.length),e:2};const listo=h.length>=n,ult=E.i===E.ids.length-1,paso=(c,v,l,a)=>`<div class="ps"><button data-a="ePaso" data-v="${c}" data-i="-1" aria-label="Menos ${l}">−</button><label><input data-ses="${c}" inputmode="decimal" value="${fmt(v,2).replace(/\./g,"")}" aria-label="${l}"><span class="mu">${l}</span></label><button data-a="ePaso" data-v="${c}" data-i="1" aria-label="Más ${l}">+</button></div>${a||""}`;
-  return `<div class="row"><span class="mu">Rutina ${esc(E.rut)} · ${E.i+1} de ${E.ids.length}</span><span class="mu num" id="tpo"></span></div>
+  return `<div class="row"><span class="mu">Rutina ${esc(E.rut)}${E.corta?", versión corta":""} · ${E.i+1} de ${E.ids.length}</span><span class="mu num" id="tpo"></span></div>
   <div class="pg">${E.ids.map((q,i)=>{const c=(S.train[E.day]?.[q]||[]).length;return `<button data-a="eIr" data-v="${i}" class="${i===E.i?"on":""}" aria-label="${esc(ex(q).n)}"><i style="width:${Math.min(100,c/series(ex(q),E.day)*100)}%"></i></button>`}).join("")}</div>
   <h1 style="margin-top:8px;font-size:26px;line-height:1.15">${esc(x.n)}</h1><p class="mu">${esc(x.ind)}${S.lento[id]?" Bajada en 3 segundos.":""}</p>
   ${h.length&&!g.max&&!g.dif?"":`<div class="card"><b class="ac">${g.txt}</b>${last?`<div class="mu num">Anterior: ${last.s.map(s=>setTxt(s,x.t)).join(", ")}</div>`:""}${g.max&&!S.lento[id]?`<button class="w" data-a="eLen" data-v="${esc(id)}">Usar bajada en 3 segundos</button>`:""}${g.dif&&!E.ids.includes(g.dif)?`<button class="w" data-a="eDif" data-v="${esc(id)}">Cambiar por ${esc(ex(g.dif).n.toLowerCase())}</button>`:""}</div>`}
@@ -110,7 +117,8 @@ document.addEventListener("input",e=>{const c=e.target.dataset.ses;if(!c||!D)ret
 
 const ENT={
   rout(v){routine=v;render()},
-  eIni(v){if(S.enc)return render();const day=key(today());S.enc={day,rut:v,ids:[...rutina(v)],i:0,ini:Date.now(),ult:0,rest:0,dur:90};D=null;if(!S.enc.ids.length){S.enc=null;return toast("La rutina no tiene ejercicios")}save();render(1)},
+  eCor(v){ENT.eIni(v,0,1)},
+  eIni(v,b,corta){if(S.enc)return render();const day=key(today());S.enc={day,rut:v,corta:corta===1,ids:rutina(v).slice(0,corta===1?4:99),i:0,ini:Date.now(),ult:0,rest:0,dur:90};D=null;if(!S.enc.ids.length){S.enc=null;return toast("La rutina no tiene ejercicios")}save();render(1)},
   ePaso(v,b){const s=+b.dataset.i,x=ex(S.enc.ids[S.enc.i]);if(v==="r")D.r=Math.max(1,D.r+s*(x.t==="seg"?5:1));else{const W=pesosDe(x),p=s>0?W.find(p=>p.kg>D.kg+.01):W.filter(p=>p.kg<D.kg-.01).at(-1);if(!p)return toast(s>0?"Es el peso máximo disponible":"Es el peso mínimo disponible");D.kg=p.kg}render()},
   eEsf(v){D.e=+v;render()},
   eHecha(){const E=S.enc,id=E.ids[E.i],x=ex(id);if(!D.r||x.t==="kg"&&!(D.kg>0)||D.r>1000||D.kg>200)return toast("Revisar los valores");try{audio||=new(window.AudioContext||window.webkitAudioContext)();audio.resume?.()}catch(e){}
