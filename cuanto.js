@@ -27,21 +27,36 @@ const esMano=f=>["Empanadas, tartas y pizzas","Sándwiches y rápidas"].includes
 const ART=["el desayuno","el almuerzo","la merienda","la cena","el aperitivo"];
 // Reconoce qué es un producto envasado por su nombre. Devuelve [categoría, clase]
 const CLASES=[
-[/mayonesa|ketchup|mostaza|\bsalsa|aceite|vinagre|aderezo|aceto|manteca\b|margarina|mermelada|dulce de (leche|batata|membrillo)|\bmiel\b|azucar\b|edulcorante|crema de leche|\bcacao|nutella|nesquik|pure de tomate|extracto|caldo|condimento|especia/,"Salsas y agregados","neutro"],
-[/alfajor|oblea|bombon|caramelo|gomita|turron|budin|helado|postre|\bflan|barrita|\bbarra|mantecol|bizcoch|factura|medialuna|magdalena|vainilla|cookie|oreo|golosina|chocolate\b|chocolinas|pan dulce|arroz con leche|gelatina|muffin|brownie|torta|galletitas? (dulce|rellena|surtida|con chip|de (chocolate|avena|limon|coco))|rumba|sonrisas|pepas|pepitos|melba|merengada|rhodesia|\btita\b/,"Panadería y dulces","dulce"],
-[/lays|pringles|chizito|cheetos|palitos|nachos|doritos|\bsnack|puflito|pochoclo|pretzel|papas? (fritas|pay)|\bmani\b|almendra|\bnuez|nueces|castana|pistacho|frutos secos|\bmix\b/,"Snacks","neutro"],
-[/yogur|yoghurt|yogurisimo|danonino|kefir/,"Huevos y lácteos","yogur"],[/queso|ricota|ricotta|cottage|casancrem|finlandia|mendicrim|muzzarella|mozzarella|provoleta/,"Huevos y lácteos","queso"],[/\bleche|chocolatada|cindor/,"Huevos y lácteos","leche"],[/\bhuevos?\b/,"Huevos y lácteos","huevo"],
-[/gaseosa|coca.?cola|pepsi|sprite|fanta|seven|\bjugo|\bagua\b|cerveza|\bvino|energizante|\bbebida|\bsoda|\byerba|\bcafe\b|fernet|powerade|gatorade|\bte\b|tonica|levite|terma/,"Bebidas","neutro"],
-[/jamon|salame|salamin|mortadela|paleta|fiambre|bondiola|panceta|pavita|leberwurst|\bpate\b|longaniza/,"Fiambres","fiambre"],
-[/granola|avena|cereal|copos|muesli|almohadita|zucaritas|corn flakes/,"Panes y cereales","cereal"],
-[/pizza|empanada|\btarta\b|sandwich|pancho/,"Empanadas, tartas y pizzas","mano"],
-[/\bpan\b|\bpanes\b|lactal|tostad|rapidita|tortillas? de (trigo|maiz)|galletas? de arroz|galletitas?|crackers?|criollitas|grisin|salvado|\bbimbo/,"Panes y cereales","pan"],
-[/\batun|caballa|sardina|merluza|pollo|bife|carne|cerdo|pescado|salmon/,"Carnes y pescados","carne"],[/hamburguesa|medallon|salchicha|milanesa|nugget|patitas|bocadito|formita|suprema/,"Platos","carne"],
-[/banana|manzana|naranja|pera\b|durazno|frutilla|fruta/,"Frutas","fruta"],[/lechuga|tomate|espinaca|zanahoria|brocoli|ensalada|arveja|choclo|chaucha|verdura/,"Verduras y guarniciones","verdura"]];
+[/yogur|yoghurt|yogh|danonino|kefir|actimel|activia|\bser pro/,"Huevos y lácteos","yogur"],
+[/premezcla|\bharina|\btapas? (de|para)? ?(empanada|tarta|pascualina|enpanada)|\btapas? empanada|\bmasas?\b|levadura|almidon|fecula|maizena|rebozador|pan rallado|polvo para|en polvo|instantanea? sabor/,"Salsas y agregados","neutro"],
+[/^(?!.*(queso|leche)).*(\bwhey|proteine?\b)|creatina|suplemento/,"Suplementos","neutro"],
+[/\bsopa|\bcaldo|aceituna|pickle|pepinillo|hummus|\bmate\b|\byerba|stevia|edulcorante|sucaryl/,"Salsas y agregados","neutro"],
+[/alfajor|alfaor|jor[gq]it|huevos? (de pascua|con confite|mecano|kinder)|oblea|bombon|caramel|gomit|mogul|turron|\bbudin|helado|palito frutal|postre|\bflan|barrita|\bbarra|\bbar\b|mantecol|bizcoch|factura|medialuna|magdalena|cookie|oreo|golosina|chocolate\b|chocolat |chocolinas|pan dulce|arroz con leche|gelatina|muffin|brownie|\btorta|galletitas? .*(dulce|rellena|surtida|chip|chocolate|limon|coco|vainilla|manteca|miel|merengue|frutilla)|galletitas rellenas|rumba\b|sonrisas|\bpepas\b|pepitos|melba|merengada|rhodesia|\btita\b|frutigran|tic tac|cadbury|milka|rocklets|marshmallow|wafer|vizzio|cerebrito/,"Panadería y dulces","dulce"],
+[/lay.?s\b|\bstax|pringles|chizito|cheetos|takis|palitos|nachos|doritos|\bsnack|puflito|pochoclo|pretzel|papas? (fritas|pay|chip|ondead|corte)|papa chips|\btubitos|\bmani\b|almendra|\bnuez|nueces|castana|pistacho|frutos secos|\bmix\b|baguetin|saladix|kesitas|\brex\b|tostex|bastoncito|\bjerky|semillas? de/,"Snacks","neutro"],
+[/\batun|\btuna\b|caballa|sardina|\bjurel|choritos|mejillon|merluza|\bsalmon|\btrucha(?!.*(pate|untable))|gamberi|camaron|langostino/,"Carnes y pescados","carne"],
+[/pizza|\bempanadas?\b|\btartas?\b|sandwich de|\bgyoza/,"Empanadas, tartas y pizzas","mano"],
+[/risotto|guiso|arroz con|comidas? listas?|lasagna|lasana|canelon|\bwok\b|paella|locro|\btofu\b/,"Platos","plato"],
+[/mayonesa|hellman|ketchup|mostaza|\bsalsa|\bsauce|aceite|vinagre|aderezo|aceto|manteca\b|margarina|mermelada|\bjam\b|dulce de |manjar de|\bmiel\b|azucar\b|crema\b(?! .*(queso))(?!.*(yogur))|\bcream\b|\bcacao|nutella|nesquik|pure de tomate|pulpa|tomate (tritur|perita|desh)|extracto|condimento|especia|\bpate\b|picadillo|untable de/,"Salsas y agregados","neutro"],
+[/queso|cheese|ricota|ricotta|cottage|casancrem|finlandia|mendicrim|muzzarella|mozz?arella|provoleta|\bdambo|danbo/,"Huevos y lácteos","queso"],
+[/pan (de|para|p\/) ?(pancho|hamburg)|\bpan\b|\bpanes\b|\bbread|lactal|lacteado|tostad|\btoast|rapidita|\bpita\b|tortillas? (de|integral)|galletas?\b|galletitas?|crackers?|criollitas|cerealitas|traviata|hogarenas|arrocitas|grisin|\bbimbo|\bfargo|bizcochos? de arroz|discos? de arroz|dadito/,"Panes y cereales","pan"],
+[/granola|\bavena|\bcereal|copos|muesli|almohadita|zucarita|corn flakes/,"Panes y cereales","cereal"],
+[/^leche\b|proteina leche|\bleche (la|entera|desc|parc|uht|larga|zero|sin)|chocolatada|cindor|\bmilk\b/,"Huevos y lácteos","leche"],
+[/^huevos?\b|^eggs?\b/,"Huevos y lácteos","huevo"],
+[/gaseosa|\bcola\b|pepsi|sprite|fanta|seven|\bjugo|\bjuice|\bagua\b|cerveza|\bvino\b|energizante|energy|monster|\bbebida|\bdrink|\bsoda|\bcafe\b|fernet|powerade|gatorade|aquarius|\bte\b|\btea\b|tonica|levite|terma|baggio|cunnington|del valle|pura frutta|citric|cepita|batido|smoothie/,"Bebidas","neutro"],
+[/jamon|salame|salamin|mortadela|\bpaleta|fiambre|bondiola|panceta|pavita|leberwurst|longaniza/,"Fiambres","fiambre"],
+[/hamburguesa|\bburger|\bpaty\b|medallon|salchicha|milanesa|nugget|patitas|bocadito|formita|suprem|\bpollo|chicken|\bbife|\bcarne|\bbeef|\bcerdo|pescado|morcilla|chorizo/,"Carnes y pescados","carne"],
+[/lechuga|tomate|espinaca|zanahoria|brocoli|ensalada|arvejas?\b|choclo|chaucha|verdura|vegetales|jardinera|remolacha|champignon|palmito|esparrago/,"Verduras y guarniciones","verdura"],
+[/lentejas?|porotos?|garbanzos?|alubia|\bpapas?\b|batata|\bpure\b/,"Legumbres y proteínas vegetales","plato"],
+[/^(banana|manzana|naranja|pera|durazno|frutilla|ananas?|mandarina|kiwi|arandano|frambuesa)s?\b/,"Frutas","fruta"]];
 function clase(f){if(f.cat){const c=f.cat,n=f.n;if(c==="Bebidas")return[c,/con leche|Licuado de banana|Submarino|Capuchino/.test(n)?"leche":"neutro"];if(c==="Salsas y agregados"||c==="Suplementos")return[c,"neutro"];if(c==="Panadería y dulces")return[c,"dulce"];if(c==="Snacks")return[c,"neutro"];if(c==="Frutas")return[c,"fruta"];if(c==="Fiambres")return[c,"fiambre"];
     if(c==="Frutos secos y untables")return[c,/^(Dulce|Merm|Miel|Crema|Pasta|Tahini|Semillas)/.test(n)?"neutro":"dulce"];if(c==="Panes y cereales")return[c,/^(Avena arr|Granola|Muesli|Copos|Cereal|Almohad)/.test(n)?"cereal":/^(Fécula|Harina|Pan rallado|Salvado|Germen)/.test(n)?"neutro":/^(Barrita|Pochoclo)/.test(n)?"dulce":/^Avena/.test(n)?"plato":"pan"];
     if(c==="Huevos y lácteos")return[c,/^(Tortilla|Omelette|Revuelto)/.test(n)?"plato":/^(Yogur|Kéfir)/.test(n)?"yogur":/^(Leche en polvo|Crema|Manteca|Yema|Queso rallado|Queso parm)/.test(n)?"neutro":/^Leche/.test(n)?"leche":/^(Huevo|Clara)/.test(n)?"huevo":"queso"];if(esMano(f))return[c,"mano"];if(c==="Carnes y pescados")return[c,"carne"];if(c==="Verduras y guarniciones"&&f.k/f.g<.8)return[c,"verdura"];return[c,"plato"]}
-  if(!f.src||tipo(f))return["Platos","plato"];const n=norm(f.n);for(const[re,c,k]of CLASES)if(re.test(n))return[c,k];return f.g&&f.k/f.g>3.8?["Snacks","dulce"]:["Platos","plato"]}
+  if(!f.src||tipo(f))return["Platos","plato"];const n=norm(f.n).split(" · ")[0]||norm(f.n),d=f.g?f.k/f.g:0,fin=(c,k)=>
+    // Si las calorías no son creíbles para esa clase (producto seco, concentrado o mal cargado), solo informa
+    k==="leche"&&d>1.1||k==="yogur"&&d>2||k==="huevo"&&d>2||k==="plato"&&(d>3||d<.5)||k==="fruta"&&d>1.2||k==="verdura"&&d>1.6||k==="carne"&&(d>4||d<.6)||k==="cereal"&&d<2.5||k==="pan"&&d<1.8||k==="mano"&&d>4?[c,"neutro"]:[c,k];
+  for(const t of[n,norm(f.n)])for(const[re,c,k]of CLASES)if(re.test(t))return fin(c,k);
+  // Producto que no se reconoce: mejor no recomendar cantidades
+  return["Otros","neutro"]}
 // Gramos razonables como máximo y con qué combina cada clase
 const TOPE={yogur:285,leche:375,huevo:150,queso:60,fiambre:80,pan:90,cereal:60,carne:250,plato:500},COMB={yogur:/^(Avena|Banana|Manzana|Pan)/,leche:/^(Pan|Avena|Banana|Huevo|Jamón|Queso)/,huevo:/^(Pan|Banana|Yogur)/,queso:/^(Pan|Manzana|Banana|Huevo)/,fiambre:/^(Pan|Manzana|Huevo)/,pan:/^(Huevo|Queso|Jamón|Ricota|Yogur|Leche)/,cereal:/^(Yogur|Leche|Banana)/,dulce:/^(Yogur|Leche|Banana|Manzana)/,fruta:/^(Yogur|Avena|Queso|Pan)/};
 // Gustos: baja lo que se descarta con "Otra opción" y sube lo que se registra o se come seguido
@@ -77,7 +92,7 @@ const fila4=(tot,x)=>`<span class="q4 num">${[["Kcal","k"],["Prot.","p"],["Carb.
 const exceso=(tot,x)=>[["c","carbohidratos"],["f","grasas"]].filter(([z])=>tot[z]>Math.max(0,x[z])*1.2+5).map(z=>z[1]);
 function verConsejo(f,q,gr,usar){const e=$("#cj");if(!e)return;if(saltaDe!==f.n+mom){salta=new Set();saltaDe=f.n+mom}const o=off===0?consejo(f,q,gr,mom):null;e.hidden=!o;if(!o)return;const ex=exceso(o.tot,o.x);
   e.innerHTML=`<b class="${o.q?"ac":""}">${o.t}</b>${o.n?`<span class="mu">${o.n}</span>`:""}${o.agr.length||o.q?`<span class="mu" style="margin-top:8px">Con eso, ${ART[mom]} queda en:</span>`:""}${fila4(o.tot,o.x)}${ex.length?`<span class="mu">Queda algo alta en ${ex.join(" y ")}. El resto del día se ajusta solo.</span>`:""}${o.q||o.agr.length?`<div class="row" style="justify-content:flex-start;gap:14px;margin-top:4px;flex-wrap:wrap">${o.q?`<button class="link" id="cjq">Usar cantidad</button>`:""}${o.agr.length?`<button class="link" id="cjr">Registrar todo</button><button class="link" id="cjo">Otra opción</button>`:""}</div>`:""}`;
-  if($("#cjo"))$("#cjo").onclick=()=>{o.agr.forEach(a=>{salta.add(a.a.n);subir(a.a.n,-1)});save();const z=consejo(f,q,gr,mom);if(!z?.agr.length){salta=new Set();toast("No hay más opciones: vuelve la primera")}verConsejo(f,q,gr,usar)};
+  if($("#cjo"))$("#cjo").onclick=()=>{o.agr.forEach(a=>{salta.add(a.a.n);subir(a.a.n,-1)});save();const z=consejo(f,q,gr,mom);if(!z?.agr.length){salta.forEach(n=>subir(n,1));save();salta=new Set();toast("No hay más opciones: vuelve la primera")}verConsejo(f,q,gr,usar)};
   if($("#cjq"))$("#cjq").onclick=()=>usar(o.q);
   if($("#cjr"))$("#cjr").onclick=()=>{const m=mom,n=(S.log[key(today())]||[]).length;if(o.q)usar(o.q);$("#ok").click();if((S.log[key(today())]||[]).length===n)return;o.agr.forEach(a=>subir(a.a.n,1));put(o.agr.map(a=>entry(a.a,a.z,cant(a.a,a.z),tipo(a.a)?{gr:a.z*a.a.g,modo:"cocido"}:{})),key(today()),m);render()}}
 // Resumen para cargas de varias comidas juntas
