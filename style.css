@@ -43,3 +43,4 @@ select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/
 .ck{display:flex;align-items:center;gap:10px;font-size:16px;color:var(--tx);min-height:44px}.ck input{appearance:auto;width:22px;min-height:22px;margin:0;accent-color:var(--ac)}
 .dsk b{font-size:34px;line-height:1.1}.dsk button{padding:10px 12px}
 .sg{display:block;width:100%;text-align:left;border:1px solid #4a3626}.sg span,.sg b{display:block}.sg b{font-size:20px;margin:2px 0}
+.sg:disabled{opacity:1;border-color:var(--ln)}.sg b{font-size:17px}
