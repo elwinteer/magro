@@ -16,7 +16,7 @@ lat:["Elevaciones laterales",3,12,20,"kg","Hasta la altura del hombro, sin impul
 tri:["Extensión de tríceps",3,8,15,"kg","Una mancuerna con ambas manos, codos apuntando al techo.",["Tríceps"],{uno:1,d:75,w:.45}],
 bulgara:["Sentadilla búlgara",3,8,12,"kg","Pie de atrás apoyado en una silla firme. Repeticiones por pierna.",["Cuádriceps","Glúteos"],{d:90}],
 rumano1:["Peso muerto a una pierna",3,8,12,"kg","Cadera nivelada, apoyarse en la pared si hace falta. Repeticiones por pierna.",["Isquiotibiales","Glúteos"],{uno:1,d:90}],
-flexpies:["Flexiones con pies elevados",2,8,20,"rep","Pies sobre una silla firme, cuerpo en línea recta.",["Pecho","Tríceps"],{d:90}],
+flexpies:["Flexiones con pies elevados",3,8,20,"rep","Pies sobre una silla firme, cuerpo en línea recta.",["Pecho","Tríceps"],{d:90}],
 planchalat:["Plancha lateral",3,15,45,"seg","Cadera arriba. Segundos por lado.",["Abdomen"],{d:45}],
 puente:["Puente de glúteos",3,10,15,"kg","Mancuerna sobre la cadera, pausa de un segundo arriba.",["Glúteos","Isquiotibiales"],{uno:1,d:75}],
 gemelos:["Elevación de talones",3,12,20,"kg","Subir y bajar completo, sin rebote.",["Gemelos"],{d:45}],
@@ -55,18 +55,23 @@ function gradual(day){if(!S.grad)return false;const d=Object.keys(S.train).filte
 const series=(x,day)=>{const n=gradual(day)?Math.max(1,x.sr-1):x.sr;return S.enc?.corta&&S.enc.day===day?Math.min(2,n):n};
 const minutos=(ids,day,max=9)=>Math.max(5,Math.round(ids.reduce((a,id)=>{const x=ex(id);return a+Math.min(max,series(x,day))*(45+(x.d||75))+30},0)/300)*5);
 
+function inicial(x,W){const m=pesosDe({}).at(-1)?.kg||W.at(-1).kg,o=Math.min(m,W.at(-1).kg)*(x.w||.35);return W.reduce((a,p)=>Math.abs(p.kg-o)<Math.abs(a.kg-o)?p:a).kg}
+// Repeticiones necesarias para que el peso siguiente salga al menos 4 veces (fórmula de Epley), con tope de 30
+const paraSubir=(x,kg,sig)=>sig/kg<=1.2?x.hi:Math.min(30,Math.max(x.hi,Math.ceil((sig*(1+4/30)/kg-1)*30)));
 // Sugerencia para hoy según la última vez, el esfuerzo y los pesos disponibles
 function sugerir(x,day){const last=sessions(x.id).filter(s=>s.d<day).at(-1),W=x.t==="kg"?pesosDe(x):[],u=x.t==="seg"?"segundos":"repeticiones",top=x.t==="seg"?5:1;
-  if(!last)return{kg:W.length?(W.filter(p=>p.kg<=W.at(-1).kg*(x.w||.35)).at(-1)||W[0]).kg:0,r:()=>x.lo,txt:x.t==="kg"?"Primera vez: elegir un peso cómodo que deje 2 o 3 repeticiones de reserva.":"Primera vez: parar antes de perder la técnica."};
-  const s=last.s,full=s.length>=Math.min(x.sr,2)&&s.every(v=>v.r>=x.hi),lim=s.some(v=>v.e===3),fac=s.every(v=>v.e===1)&&s.every(v=>v.r>=x.lo),mas=i=>Math.min(x.hi,(s[Math.min(i,s.length-1)].r||x.lo)+top),dif=x.dif&&ex(x.dif);
+  if(!last)return{kg:W.length?inicial(x,W):0,r:()=>x.lo,txt:x.t==="kg"?"Primera vez: elegir un peso cómodo que deje 2 o 3 repeticiones de reserva.":"Primera vez: parar antes de perder la técnica."};
+  const s=last.s,full=s.length>=Math.min(x.sr,2)&&s.every(v=>v.r>=x.hi),lim=s.some(v=>v.e===3),fac=s.every(v=>v.e===1)&&s.every(v=>v.r>=x.lo),mas=i=>Math.min(x.hi,(s[Math.min(i,s.length-1)].r||x.lo)+top*(fac?4:1)),dif=x.dif&&ex(x.dif);
   if(x.t!=="kg"){if(full&&!lim)return{kg:0,r:()=>x.hi,txt:dif?`Objetivo cumplido. Conviene pasar a ${dif.n.toLowerCase()}.`:"Objetivo cumplido: hacerlo más lento.",dif:x.dif};return{kg:0,r:mas,txt:`Buscar ${top===5?"5 segundos":"una repetición"} más por serie, hasta ${x.hi} ${u}.`}}
   const kg=Math.min(...s.map(v=>v.kg)),sube=W.find(p=>p.kg>kg+.01),baja=W.filter(p=>p.kg<kg-.01).at(-1),igual=W.some(p=>Math.abs(p.kg-kg)<.01)?kg:(baja||W[0]).kg;
   if(dias(last.d,day)>21){const p=W.filter(p=>p.kg<=kg*.85).at(-1)||W[0];return{kg:p.kg,r:()=>x.lo,txt:`Pasaron más de tres semanas: retomar con ${fmt(p.kg,2)} kg.`}}
-  if(full&&!lim||fac){if(sube)return{kg:sube.kg,r:()=>x.lo,txt:`Subir a ${fmt(sube.kg,2)} kg${sube.kg/kg>1.2?". Es un salto grande: alcanza con "+x.lo+" repeticiones":""}.`};
-    if(full)return{kg:igual,r:()=>S.lento[x.id]?x.hi:x.lo,max:1,dif:x.dif,txt:S.lento[x.id]?"Peso máximo con bajada lenta cumplido."+(dif?` Conviene pasar a ${dif.n.toLowerCase()}.`:" Sumar una serie."):"Peso máximo disponible alcanzado."}}
+  const mr=Math.min(...s.map(v=>v.r)),pr=sube?paraSubir(x,kg,sube.kg):0;
+  if(sube&&!lim&&s.length>=Math.min(x.sr,2)&&(mr>=pr||fac&&(sube.kg/kg<=1.2||mr>=x.hi))){const n=Math.max(4,Math.min(x.lo,Math.floor((kg*(1+mr/30)/sube.kg-1)*30)));return{kg:sube.kg,r:()=>n,txt:`Subir a ${fmt(sube.kg,2)} kg${n<x.lo?`. Es un salto grande: alcanza con ${n} repeticiones`:""}.`}}
+  if(full&&!lim){if(sube)return{kg:igual,r:i=>Math.min(pr,(s[Math.min(i,s.length-1)].r||x.lo)+1),txt:`Mantener ${fmt(igual,2)} kg y sumar repeticiones hasta ${pr}: el peso siguiente es ${fmt(sube.kg,2)} kg, un salto grande.`};
+    return{kg:igual,r:()=>S.lento[x.id]?x.hi:x.lo,max:1,dif:x.dif,txt:S.lento[x.id]?"Peso máximo con bajada lenta cumplido."+(dif?` Conviene pasar a ${dif.n.toLowerCase()}.`:" Sumar una serie."):"Peso máximo disponible alcanzado."}}
   if(lim&&s.some(v=>v.r<x.lo)&&baja)return{kg:baja.kg,r:()=>x.lo+1,txt:`Bajar a ${fmt(baja.kg,2)} kg para completar al menos ${x.lo} repeticiones.`};
   if(full&&lim)return{kg:igual,r:()=>x.hi,txt:`Repetir ${fmt(igual,2)} kg: la última vez fue al límite.`};
-  return{kg:igual,r:mas,txt:`Mantener ${fmt(igual,2)} kg y buscar una repetición más, hasta ${x.hi}.`}}
+  return{kg:igual,r:mas,txt:`Mantener ${fmt(igual,2)} kg y ${fac?"sumar varias repeticiones":"buscar una repetición más"}, hasta ${x.hi}.`}}
 
 // Récords: mejor marca del día contra todas las anteriores
 const records=day=>Object.keys(S.train[day]||{}).filter(id=>{const x=ex(id),a=sessions(id).filter(s=>s.d<day);return x&&S.train[day][id].length&&a.length&&score(S.train[day][id],x.t)>Math.max(...a.map(s=>score(s.s,x.t)))+.001});

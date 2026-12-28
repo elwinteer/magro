@@ -1,5 +1,5 @@
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
-const KEY="magro-v1",DEF={v:3,meta:105,kcal:2350,alto:0,edad:0,sexo:"",act:1.45,corte:8,maxkg:10,log:{},mine:[],have:[],peso:{},rut:{},barra:0,discos:[],desc:90,grad:true,lento:{},ses:{},enc:null,rinde:{},modo:"cocido",combos:[],uni:{},bk:"",bkNo:"",train:{},exs:[]};
+const KEY="magro-v1",DEF={v:4,meta:105,kcal:2350,alto:0,edad:0,sexo:"",act:1.45,corte:8,maxkg:10,log:{},mine:[],have:[],peso:{},rut:{},barra:2,discos:[{kg:2.5,c:4},{kg:5,c:4}],desc:90,grad:true,lento:{},ses:{},enc:null,rinde:{},modo:"cocido",combos:[],uni:{},bk:"",bkNo:"",train:{},exs:[]};
 let S=structuredClone(DEF);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
 const norm=s=>String(s).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
@@ -13,6 +13,8 @@ let danado=false;try{const t=localStorage.getItem(KEY);if(t)try{S=load(JSON.pars
 if((S.v||1)<2){for(const q in S.rut)S.rut[q]=S.rut[q].filter(i=>!["goblet","rumano","zanc","bulgara","rumano1","sentlibre"].includes(i));for(const q in S.rut)if(!S.rut[q].length)delete S.rut[q];S.v=2}
 // Versión 3: rutinas nuevas con prioridad en brazos y hombros
 if(S.v<3){S.rut={};S.v=3}
+// Versión 4: discos cargados de antemano (se corrigen en Mis pesos)
+if(S.v<4){if(!S.discos.length){S.discos=[{kg:2.5,c:4},{kg:5,c:4}];S.barra||=2}S.v=4}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast("No se pudo guardar en el teléfono")}};
 let tt;function toast(m,deshacer){const t=$("#toast");t.textContent=m;const pd=$("#dlg");(pd.open?pd:document.body).append(t);t.classList.toggle("act",!!deshacer);if(deshacer){const b=document.createElement("button");b.textContent="Deshacer";b.onclick=()=>{t.classList.remove("on","act");deshacer()};t.append(b)}t.classList.add("on");clearTimeout(tt);tt=setTimeout(()=>t.classList.remove("on","act"),deshacer?6000:2000)}
 // Borra y ofrece volver atrás
