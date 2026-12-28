@@ -1,15 +1,8 @@
 <!doctype html><html lang="es"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Magro"><meta name="theme-color" content="#0b0b0b">
-<link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon.png"><link rel="stylesheet" href="style.css"><title>Magro</title></head>
-<body><main id="main"></main>
-<nav id="nav">
-<button data-tab="hoy"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg>Hoy</button>
-<button data-tab="plan"><svg viewBox="0 0 24 24"><path d="M5 6h14M5 12h14M5 18h9"/></svg>Planificar</button>
-<button id="add" aria-label="Registrar comida"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
-<button data-tab="train"><svg viewBox="0 0 24 24"><path d="M3 10v4M6 7v10M18 7v10M21 10v4M6 12h12"/></svg>Entrenar</button>
-<button data-tab="prog"><svg viewBox="0 0 24 24"><path d="M4 18l5-6 4 3 7-9"/></svg>Progreso</button></nav>
-<dialog id="dlg"><header><h2 id="dt"></h2><button id="close">Cerrar</button></header><div id="body"></div></dialog>
-<div id="toast" role="status"></div>
-<script src="data.js"></script><script src="frase.js"></script><script src="etiqueta.js"></script><script src="entreno.js"></script><script src="combina.js"></script><script src="cuanto.js"></script><script src="app.js"></script></body></html>
+<meta name="apple-mobile-web-app-title" content="Magro"><meta name="theme-color" content="#141a30">
+<link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon.png"><link rel="preload" href="letra.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="style.css"><title>Magro</title></head>
+<body><div id="app"><canvas id="cv" aria-hidden="true"></canvas><main id="pan" class="pan"></main></div>
+<div id="pie"><button class="bt" id="pri"></button></div><nav id="nav"></nav><div id="toast" role="status"></div>
+<script src="data.js"></script><script src="frase.js"></script><script src="etiqueta.js"></script><script src="entreno.js"></script><script src="combina.js"></script><script src="cuanto.js"></script><script src="app.js"></script><script src="paisaje.js"></script><script src="pantallas.js"></script></body></html>
