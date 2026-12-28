@@ -2,14 +2,15 @@
 // Familia de cada plato de almuerzo o cena, por nombre (la primera que coincide manda)
 const FAM=[
 ["nada",/torta frita|chipa\b|tapas? de empanada|prepizza|arroz con leche|avena|panqueque|licuado/],
-["mano",/empanada|pizza|\btartas?\b|pascualina|calzone|faina|sopa paraguaya|sandwich|tostado|tostadas? (con|de)|pebete|wrap|shawarma|choripan|vaciopan|morcipan|lomito completo|pancho|superpancho|hamburguesas? (casera|simple|doble|de pollo|vegetariana)|fajita|\btaco|burrito|nachos|sushi|bastones de|aros de/],
+["frito",/^(medallon(es)?|milanesas?|mila|nuggets?|not chicken|bastones de (pollo|merluza))\b/],["fritura",/arrollad(it)?os? primavera|bunuelo|croqueta/],["papa",/^bastones de papa/],["parrilla",/hot dogs?|salchica|copetin|vienis+ima/],["completo",/strogonoff/],
+["mano",/empanada|pizza|\btartas?\b|pascualina|calzone|faina|sopa paraguaya|sandwich|tostado|tostadas? (con|de)|pebete|wrap|shawarma|choripan|vaciopan|morcipan|lomito completo|pancho|superpancho|hamburguesas? (casera|simple|doble|de pollo$|vegetariana)|fajita|\btaco|burrito|nachos|sushi|bastones de|aros de/],
 ["sopa",/\bsopa|\bcaldo|ramen|fideos instant/],
 ["guiso",/guiso|carbonada|locro|buseca|puchero|estofado de|goulash|cazuela|mondongo|\bchili|humita|\btamal|a la olla|al disco|pasta e fagioli|ninos envueltos/],
 ["completo",/con (papa|papas|pure|batata|arroz|spaetzle)\b|pastel de|paella|arroz (con (pollo|carne|atun|huevo|lenteja)|salteado)|chaw fan|chop suey|\bwok\b|canelon|lasana|lasagna|(fideos|tallarines|pasta) .*(estofado|pollo|carne|atun|bolognesa|jamon)|bolognesa|raviol|sorrentin|cap[ae]l+et|agnolot|panzot|rellen[oa]s?|salteado con|ensalada (completa|rusa|cesar|de (atun|lenteja|garbanzo|poroto|arroz|fideos|pollo|papa y huevo|zanahoria y huevo))|gramajo|tortilla de papa|papas con huevo|revuelto de huevo y papa|porotos con|lentejas con/],
 ["condim",/aceituna|pickle|chucrut|palmito|anchoa|kanikama|hummus/],
 ["palta",/^palta/],
 ["lata",/\batun|\bjurel|caballa|sardina/],
-["pescado",/merluza|salmon|trucha|pejerrey|corvina|pescado|camaron|calamar|langostino|choritos|mejillon|rabas|marisco|ceviche|surubi|lenguado/],
+["pescado",/merluza|salmon|trucha|pejerrey|corvina|pescado|camaron|calamar|langostino|gambon|squid|scampi|saumon|crevette|bacalao|choritos|mejillon|rabas|marisco|ceviche|surubi|lenguado/],
 ["parrilla",/chorizo parrillero|morcilla|salchicha|molleja|chinchulin|\brinon|rinoncito|^chorizo|longaniza/],
 ["fritura",/falafel|croqueta|bunuelo|maryland/],
 ["frito",/nugget|pollo frito|alitas|patitas|formitas|\bsuprem(a|it)|medallon|milanesa|\bpaty\b|hamburguesa|burger/],
@@ -17,10 +18,10 @@ const FAM=[
 ["arrozplato",/^arroz (con|primavera)|risotto|^polenta con/],
 ["polenta",/^polenta/],["arroz",/^arroz|cuscus|quinoa/],["pasta",/^(fideo|pasta|tallarin|spaghetti)/],
 ["tortilla",/^(tortilla|omelette|revuelto|provoleta|budin de (zapallito|zanahoria))/],
-["huevo",/^(huevo|clara)/],
+["huevo",/^(huevo|clara|eggs?\b)/],
 ["ensalada",/^(ensalada|lechuga|rucula|tomate|radicheta|repollo|pepino|zanahoria rallada|apio|hinojo)/],
 ["papa",/^(pure|papas?\b|batatas?\b|mandioca|calabaza)/],
-["legumbre",/^(lentejas?|garbanzos?|porotos?|arvejas partidas|habas|soja text)|poroto/],
+["legumbre",/^(lentejas?|garbanzos?|porotos?|arvejas partidas|habas|soja|beans)|poroto|garbanzo|lenteja|edamame/],
 ["verdura",/^(acelga|coliflor|espinaca|brocoli)/],
 ["salsa",/a la (crema|mostaza|criolla)|con salsa|braseada|mechada|curry/],
 ["proteina",/tofu|seitan/],
@@ -32,6 +33,7 @@ const VA={mano:"ens",sopa:"pan",guiso:"pan ens",completo:"ens",palta:"pan huevo"
  carne:"pure papa arroz pasta ens pan",verdura:"pollo carne huevo arroz papa",otro:"ens"};
 const TIPOFAM={fideos:"pasta",fresca:"pasta",rellena:"completo",noquis:"pastasalsa",arroz:"arroz",integral:"arroz",quinoa:"arroz",cuscus:"arroz",polenta:"polenta",legumbres:"legumbre"};
 function familia(f){const t=f.src&&tipo(f);if(TIPOFAM[t])return TIPOFAM[t];const t0=norm(f.n),n=t0.split(" · ")[0],[c]=clase(f);if(["Salsas y agregados","Bebidas","Snacks","Suplementos","Otros"].includes(c))return"nada";
+  if(f.src&&/^hamburguesas?/.test(n))return"frito";
   for(const v of f.src?[n,t0]:[n])for(const[k,re]of FAM)if(re.test(v))return k==="condim"?"nada":k;
   return c==="Verduras y guarniciones"?"verdura":c==="Carnes y pescados"||c==="Platos"&&f.cat&&f.p*4/f.k>.32?"carne":f.cat||f.src?"otro":"nada"}
 // Desayuno, merienda, aperitivo y comidas livianas
@@ -40,10 +42,11 @@ const DESAY={yogur:"avena banana manzana",avena:"yogur leche",cereal:"yogur lech
  pan:"queso jamon ricota huevoD leche",panrelleno:"queso jamon huevoD",dulce:"leche yogur banana manzana",secos:"yogur banana manzana",fruta:"yogur",frutaL:"yogur leche",huevo:"panL banana",nada:""};
 function livianaDe(f,cl){const n=norm(f.n);
   if(/^(galletitas? (de agua|salada|de salvado)|criollit|cuernito de grasa|bizcochitos de grasa)/.test(n))return"pan";
+  if(cl==="dulce"&&!/^(galle|cookie|alfajor|mini alfajor|oreo|budin|bizco|madalena|magdalena|muffin|pan dulce|factura|medialuna|pep|cupcake|brownie|chocolinas|chocoarroz|pionono|donu)/.test(n)&&/chocolat|cacao|proteic|\bbar\b|^barr|bon ?o ?bon|bonobon|batido|arroz con|marroc|bocadit|bombo/.test(n))return"nada";
   if(cl==="dulce")return/flan|gelatina|mousse|postre|helad|palito|torta|rogel|tiramisu|cheesecake|lemon|selva|caramelo|gomita|mogul|chupetin|chicle|marshmallow|bombon|tic tac|garrapinada|queso y dulce|budin de pan|arroz con leche|con jamon|barra de prot|turron|mantecol|chocolate (con|amargo|blanco)|pochoclo|barrita|cadbury|milka|rocklets/.test(n)&&!/galletit|alfajor|factura|medialuna de/.test(n)?"nada":/^(mani|almendra|nuez|nueces|castana|avellana|pistacho|mix)/.test(n)?"secos":"dulce";
   if(cl==="fruta")return/^limon/.test(n)?"nada":/^(pasas|ciruelas pasas|orejones|datil)/.test(n)?"secos":/almibar|ensalada de|compota/.test(n)?"fruta":/^(banana|manzana|frutilla|durazno|pera|arandano)/.test(n)?"frutaL":"fruta";
   if(cl==="cereal")return/avena/.test(n)?"avena":"cereal";if(cl==="leche")return/cafe|cortado|\bte\b|mate|capuchino/.test(n)?"infusion":/licuado|submarino|chocolat|cindor/.test(n)?"infusion":"leche";
-  if(cl==="queso")return/ricota|ricotta|cottage/.test(n)?"quesoblando":"queso";if(cl==="pan")return/pancho|hamburg|\bpita|tortilla|rapidita/.test(n)?"panrelleno":"pan";
+  if(cl==="queso")return/ricota|ricotta|cottage/.test(n)?"quesoblando":"queso";if(cl==="pan")return/pancho|hamburg|\bpita|tortilla|rapidita|fajita|wrap|buns|arabe/.test(n)?"panrelleno":"pan";
   if(cl==="fiambre")return/pate|leberwurst|picadillo|panceta|queso de cerdo/.test(n)?"pate":"fiambre";return cl==="yogur"||cl==="huevo"?cl:"nada"}
 const esLiv=cl=>["yogur","leche","queso","fiambre","pan","cereal","dulce","fruta"].includes(cl);
 const lista=s=>new Set((s||"").split(" ").filter(Boolean));
