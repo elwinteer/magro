@@ -96,7 +96,8 @@ function vPlan(){
     h+=`<label>Plato ya cocinado<select id="dish"><option value="">Elegir</option>${pl.map(x=>`<option ${x.n===dish?"selected":""}>${esc(x.n)}</option>`).join("")}</select></label>`;
     if(f){const gap=35-f.p;h+=`<div class="card"><b>${esc(f.n)}</b><div class="mu">${f.g} g · ${f.p} g de proteína · ${f.k} kcal</div></div>`;
       if(gap<=5)h+=`<p class="mu" style="margin-top:14px">El plato ya aporta buena proteína. Conviene acompañarlo con ensalada o verdura.</p><button class="w" data-a="addDish" data-v="">Registrar plato</button>`;
-      else h+=`<h3>Agregar para llegar a unos 35 g</h3>`+adds(gap).map((a,i)=>`<button class="it" data-a="addDish" data-v="${i}"><span><b>${a.d} de ${a.n.toLowerCase()}</b><span class="mu">Total: ${R(f.p+a.p)} g de proteína · ${R(f.k+a.k)} kcal</span></span><span class="ac">Registrar</span></button>`).join("")+`<p class="mu" style="margin-top:12px">Sumar ensalada o verdura completa el plato.</p>`}
+      else if(!adds(gap,f).length)h+=`<p class="mu" style="margin-top:14px">Es un plato para comer solo o con ensalada. La proteína que falta se completa mejor en otra comida del día.</p><button class="w" data-a="addDish" data-v="">Registrar plato</button>`;
+      else h+=`<h3>Agregar para llegar a unos 35 g</h3>`+adds(gap,f).map((a,i)=>`<button class="it" data-a="addDish" data-v="${i}"><span><b>${a.d} de ${a.n.toLowerCase()}</b><span class="mu">Total: ${R(f.p+a.p)} g de proteína · ${R(f.k+a.k)} kcal</span></span><span class="ac">Registrar</span></button>`).join("")+`<p class="mu" style="margin-top:12px">Sumar ensalada o verdura completa el plato.</p>`}
     return h}
   if(planT==="op")h+=`<h3>Ingredientes disponibles</h3><div class="chips" style="margin-top:0">${Object.entries(ING).filter(([i])=>i!=="aceite").map(([i,x])=>`<button data-a="have" data-v="${i}" class="${S.have.includes(i)?"on":""}" aria-pressed="${S.have.includes(i)}">${x[0]}</button>`).join("")}</div>`;
   else h+=`<p class="mu" style="margin-top:14px">Para el turno noche. Guardar en la heladera apenas se enfríen, consumir dentro de los 3 días y trasladar con frío.</p>`;
@@ -104,7 +105,7 @@ function vPlan(){
     .sort((a,b)=>(S.have.length?a.f.length-b.f.length:0)||Math.abs(a.r.p-target)-Math.abs(b.r.p-target)).slice(0,planT==="op"?8:20);
   return h+`<h3>${planT==="op"?(S.have.length?"Mejores opciones":"Sugerencias"):"Viandas"}</h3>`+l.map(({r,i,f})=>item({n:r.n,d:!S.have.length?"Una porción de "+r.g+" g":f.length?"Falta: "+f.map(x=>ING[x][0].toLowerCase()).join(", "):"Ingredientes completos",p:r.p,k:r.k},`data-a="rec" data-v="${i}"`)).join("");
 }
-const adds=gap=>[["pollo",10],["atun",10],["huevo",50],["carne",10]].map(([i,s])=>{const g=Math.ceil(gap/ING[i][2]*100/s)*s;return{n:ING[i][0],d:i==="huevo"?`${g/50} ${g===50?"unidad":"unidades"}`:g+" g",g,...ofIng({[i]:g})}}).filter(a=>a.n!=="Huevo"||a.g<=200);
+const adds=(gap,plato)=>[["pollo",10],["atun",10],["huevo",50],["carne",10]].map(([i,s])=>{const g=Math.ceil(gap/ING[i][2]*100/s)*s;return{n:ING[i][0],d:i==="huevo"?`${g/50} ${g===50?"unidad":"unidades"}`:g+" g",g,...ofIng({[i]:g})}}).map((a,i)=>({...a,cod:["pollo","atun","huevo","carne"][i]})).filter(a=>combina(plato,1).has(a.cod)&&(a.n!=="Huevo"||a.g<=150)&&a.g<=250);
 
 // PROGRESO
 function week(from){const a=[];for(let i=0;i<7;i++){const k=key(shift(today(),-from-i));a.unshift({k,t:S.log[k]?.length?sum(S.log[k]):null,tr:Object.values(S.train[k]||{}).some(x=>x.length)})}let w=a.filter(x=>x.t);if(!from&&w.length>1)w=w.filter(x=>x.k!==key(today()));
@@ -136,7 +137,7 @@ $("#main").onclick=e=>{const b=e.target.closest("[data-a]");if(!b)return;const v
   momS(){momSheet(+v)},cuanto(){hojaCuanto()},exportar,bkNo(){S.bkNo=key(shift(today(),7));save();render()},repD(){toToday(it,"Día repetido hoy")},repY(){toToday(S.log[key(shift(today(),-1))],"Día repetido")},
   copy(){const t=sum(it);copy(`Magro, ${curKey()}: ${it.map(i=>`${i.n} (${i.d})`).join("; ")}. Total: ${R(t.p)} de ${S.meta} g de proteína, ${R(t.k)} de ${S.kcal} kcal, ${R(t.c)} g de carbohidratos, ${R(t.f)} g de grasas.`)},
   planT(){planT=v;render()},have(){S.have=S.have.includes(v)?S.have.filter(x=>x!==v):[...S.have,v];save();render()},rec(){recipe(recipes[+v])},
-  addDish(){const f=FOODS.find(x=>x.n===dish),a=v===""?null:adds(35-f.p)[+v],l=[entry(f,1,`Mediana (${f.g} g)`)];if(a)l.push(entry({n:a.n,u:"porción",g:a.g,k:a.k,p:a.p,c:a.c,f:a.f},1,a.d));put(l,key(today()),nowMom());toast("Registrado en Hoy");render()},
+  addDish(){const f=FOODS.find(x=>x.n===dish),a=v===""?null:adds(35-f.p,f)[+v],l=[entry(f,1,`Mediana (${f.g} g)`)];if(a)l.push(entry({n:a.n,u:"porción",g:a.g,k:a.k,p:a.p,c:a.c,f:a.f},1,a.d));put(l,key(today()),nowMom());toast("Registrado en Hoy");render()},
   pesos,peso(){const n=num($("#kg").value);if(!n||n<30||n>300)return toast("Revisar el peso ingresado");S.peso[key(today())]=n;save();render();toast("Peso guardado")}
 }[b.dataset.a]||(()=>ENT[b.dataset.a]?.(v,b)))()};
 
