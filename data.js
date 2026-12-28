@@ -723,7 +723,3 @@ const RECIPES=[
 ["Licuado de yogur y maní",{yogur:250,leche:150,banana:120,mani:25},"Licuar todo y tomar en el momento.",0],
 ["Ricota con banana y avena",{ricota:150,banana:100,avena:30},"Mezclar y servir frío.",1],
 ["Papas con huevo y jamón",{papa:300,huevo:100,jamon:60,aceite:8},"Dorar las papas cocidas, sumar jamón y huevos.",0]];
-// Ejercicios: id, nombre, series, rep. mín, rep. máx, tipo (kg | rep | seg), indicación
-const EX={
-A:[["goblet","Sentadilla con mancuerna",3,8,12,"kg","Mancuerna contra el pecho, espalda recta."],["piso","Press de pecho en el piso",3,8,12,"kg","Codos a 45 grados del cuerpo."],["remo1","Remo a una mano",3,8,12,"kg","Apoyar una mano y llevar el codo hacia la cadera."],["hombros","Press de hombros",3,8,12,"kg","Abdomen firme, sin arquear la espalda."],["curl","Curl de bíceps",2,10,15,"kg","Codos quietos, bajar controlado."],["plancha","Plancha",3,20,60,"seg","Cuerpo en línea recta."]],
-B:[["rumano","Peso muerto rumano",3,8,12,"kg","Cadera hacia atrás, espalda recta, rodillas apenas flexionadas."],["flex","Flexiones de brazos",3,6,20,"rep","Con las rodillas apoyadas si hace falta."],["remo2","Remo inclinado a dos manos",3,8,12,"kg","Torso inclinado y firme."],["zanc","Zancadas",3,8,12,"kg","Repeticiones por pierna."],["lat","Elevaciones laterales",2,10,15,"kg","Hasta la altura del hombro, sin impulso."],["tri","Extensión de tríceps",2,10,15,"kg","Codos apuntando al techo."]]};

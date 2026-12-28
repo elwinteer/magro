@@ -1,5 +1,5 @@
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
-const KEY="magro-v1",DEF={v:1,meta:105,kcal:2350,alto:0,edad:0,sexo:"",act:1.45,corte:8,maxkg:10,log:{},mine:[],have:[],peso:{},rinde:{},modo:"cocido",combos:[],uni:{},bk:"",bkNo:"",train:{},exs:[]};
+const KEY="magro-v1",DEF={v:1,meta:105,kcal:2350,alto:0,edad:0,sexo:"",act:1.45,corte:8,maxkg:10,log:{},mine:[],have:[],peso:{},rut:{},barra:0,discos:[],desc:90,grad:true,lento:{},ses:{},enc:null,rinde:{},modo:"cocido",combos:[],uni:{},bk:"",bkNo:"",train:{},exs:[]};
 let S=structuredClone(DEF);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
 const norm=s=>String(s).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
@@ -100,28 +100,6 @@ function vPlan(){
 }
 const adds=gap=>[["pollo",10],["atun",10],["huevo",50],["carne",10]].map(([i,s])=>{const g=Math.ceil(gap/ING[i][2]*100/s)*s;return{n:ING[i][0],d:i==="huevo"?`${g/50} ${g===50?"unidad":"unidades"}`:g+" g",g,...ofIng({[i]:g})}}).filter(a=>a.n!=="Huevo"||a.g<=200);
 
-// ENTRENAMIENTO
-const allEx=()=>[...EX.A,...EX.B,...S.exs];
-const sessions=id=>Object.keys(S.train).sort().filter(d=>S.train[d][id]?.length).map(d=>({d,s:S.train[d][id]}));
-const setTxt=(s,t)=>t==="kg"?`${fmt(s.kg)} kg × ${s.r}`:t==="seg"?`${s.r} s`:`${s.r} rep.`;
-function advice(e,last){const [,,n,lo,hi,t]=e;if(!last)return t==="kg"?"Primera vez: elegir un peso cómodo y dejar 2 o 3 repeticiones de reserva.":"Primera vez: parar antes de perder la técnica.";
-  const full=last.s.length>=n&&last.s.every(s=>s.r>=hi);
-  if(t!=="kg")return full?(t==="seg"?"Objetivo cumplido: sumar 5 segundos por serie.":"Objetivo cumplido: bajar más lento o sumar 2 repeticiones."):`Objetivo: ${n} series de ${hi} ${t==="seg"?"segundos":"repeticiones"}.`;
-  const kg=Math.min(...last.s.map(s=>s.kg));if(!full)return `Mantener ${fmt(kg)} kg hasta completar ${n} × ${hi}.`;
-  return kg+1<=S.maxkg?`Subir a ${fmt(kg+1)} kg.`:"Peso máximo disponible: sumar 2 repeticiones o bajar en 3 segundos."}
-function vTrain(){
-  const td=key(today()),days=Object.keys(S.train).sort().filter(d=>d<td&&Object.keys(S.train[d]).length),ld=days.at(-1);
-  const next=S.train[td]&&EX.B.some(e=>S.train[td][e[0]])?"B":S.train[td]&&EX.A.some(e=>S.train[td][e[0]])?"A":ld&&EX.A.some(e=>S.train[ld][e[0]])?"B":"A";
-  const r=routine||next,l=r==="P"?S.exs:EX[r];
-  return `<h1>Entrenamiento</h1><p class="mu">Rutina sugerida: ${next}. Dos o tres sesiones por semana, con un día de descanso entre medio.</p>${seg([["A","Rutina A"],["B","Rutina B"],["P","Propios"]],r,"rout")}
-  ${l.map(e=>{const [id,n,sr,lo,hi,t,ind]=e,ss=sessions(id),last=ss.filter(x=>x.d<td).at(-1),now=S.train[td]?.[id]||[],dk=now.at(-1)?.kg??last?.s.at(-1).kg??"";
-    return `<div class="card"><div class="row"><b>${esc(n)}</b><span class="mu num">${sr} × ${lo}–${hi}${t==="seg"?" s":""}</span></div>${ind?`<div class="mu">${esc(ind)}</div>`:""}
-    <div class="mu num" style="margin-top:8px">${last?`Anterior: ${last.s.map(s=>setTxt(s,t)).join(", ")}`:""}</div><div class="ac" style="font-size:14px">${advice(e,last)}</div>
-    ${now.length?`<div class="chips num">${now.map((s,i)=>`<button class="on" data-a="delSet" data-v="${esc(id)}" data-i="${i}" aria-label="Eliminar serie ${i+1}">${setTxt(s,t)} ×</button>`).join("")}</div>`:""}
-    <div class="set" ${t==="kg"?"":'style="grid-template-columns:1fr auto"'}>${t==="kg"?`<input inputmode="decimal" placeholder="kg" aria-label="Kilos por mancuerna" value="${dk===""?"":esc(String(dk).replace(".",","))}">`:""}<input inputmode="numeric" placeholder="${t==="seg"?"segundos":"reps"}" aria-label="${t==="seg"?"Segundos":"Repeticiones"}"><button class="pri" data-a="addSet" data-v="${esc(id)}" data-t="${t}">Serie</button></div></div>`}).join("")}
-  ${r==="P"?`<button class="w" data-a="newEx">Agregar ejercicio</button>`:`<p class="mu" style="margin-top:14px">Los kilos se registran por mancuerna. Ante dolor en una articulación, detener el ejercicio.</p>`}`;
-}
-
 // PROGRESO
 function week(from){const a=[];for(let i=0;i<7;i++){const k=key(shift(today(),-from-i));a.unshift({k,t:S.log[k]?.length?sum(S.log[k]):null,tr:Object.values(S.train[k]||{}).some(x=>x.length)})}let w=a.filter(x=>x.t);if(!from&&w.length>1)w=w.filter(x=>x.k!==key(today()));
   return{a,n:w.length,p:w.length?w.reduce((s,x)=>s+x.t.p,0)/w.length:0,k:w.length?w.reduce((s,x)=>s+x.t.k,0)/w.length:0,ok:w.filter(x=>R(x.t.p)>=S.meta).length,tr:a.filter(x=>x.tr).length}}
@@ -132,16 +110,15 @@ function line(pts,un){if(pts.length<2)return `<p class="mu" style="margin-top:8p
   pts=pts.slice(-30);const T=pts.map(p=>+new Date(p.d+"T12:00")),v=pts.map(p=>p.v),a=Math.min(...v),b=Math.max(...v),pad=Math.max((b-a)*.25,.5),x=i=>8+(T[i]-T[0])/(T.at(-1)-T[0])*270,y=n=>96-(n-a+pad)/(b-a+2*pad)*84,z=pts.length-1;
   return `<svg class="ch num" viewBox="0 0 330 118" role="img" aria-label="Evolución"><path d="M8 96H278" stroke="#2c2c2c"/><polyline points="${pts.map((p,i)=>x(i)+","+y(p.v)).join(" ")}" fill="none" stroke="#c98a5b" stroke-width="2" stroke-linejoin="round"/><circle cx="${x(z)}" cy="${y(v[z])}" r="4" fill="#c98a5b"/><text x="${x(z)+8}" y="${y(v[z])+4}" style="fill:#f3f1ee">${fmt(v[z])} ${un}</text><text x="8" y="112">${dl(pts[0].d)}</text><text x="278" y="112" text-anchor="end">${dl(pts[z].d)}</text></svg>`}
 const avgW=(a,b)=>{const v=[];for(let i=a;i<b;i++){const x=S.peso[key(shift(today(),-i))];if(x)v.push(x)}return v.length?v.reduce((s,x)=>s+x,0)/v.length:null};
-const score=(s,t)=>Math.max(...s.map(x=>t==="kg"?(x.kg||0)*(1+x.r/30):x.r));
 function vProg(){
   const w=week(0),o=week(7),pw=Object.keys(S.peso).sort().map(d=>({d,v:S.peso[d]})),a=avgW(0,7),b=avgW(7,14);
-  const done=allEx().filter(e=>sessions(e[0]).length),ex=done.find(e=>e[0]===exSel)||done[0],un=ex?.[5]==="kg"?"kg":ex?.[5]==="seg"?"s":"rep.";
+  const done=allEx().filter(e=>sessions(e.id).length),ex=done.find(e=>e.id===exSel)||done[0],un=ex?.t==="kg"?"kg":ex?.t==="seg"?"s":"rep.";
   const s=[];if(w.n){s.push(`${w.n} ${w.n===1?"día registrado":"días registrados"}, ${w.ok} con la meta de proteína cumplida.`);if(o.n){const d=R(w.p-o.p);s.push(d?`La proteína promedio ${d>0?"subió":"bajó"} ${Math.abs(d)} g respecto de los 7 días anteriores.`:"La proteína promedio se mantuvo.")}}
   if(w.tr||w.n)s.push(`${w.tr} ${w.tr===1?"entrenamiento":"entrenamientos"}.`);
   if(a&&b){const d=a-b;s.push(Math.abs(d)<.2?"El peso se mantuvo estable.":`El peso promedio ${d>0?"subió":"bajó"} ${fmt(Math.abs(d))} kg.`)}
   return `<h1>Progreso</h1><h3>Últimos 7 días</h3><div class="card" style="margin-top:0">${w.n?`<div class="two num" style="margin:0"><div><b style="font-size:30px">${R(w.p)} g</b><div class="mu">proteína promedio</div></div><div><b style="font-size:30px">${fmt(R(w.k))}</b><div class="mu">kcal promedio (ref. ${fmt(S.kcal)})</div></div></div><div class="mu" style="margin-top:6px">Días completos, sin contar hoy.</div>${bars(w)}`:""}<p style="margin-top:${w.n?12:0}px">${s.join(" ")||"Sin registros esta semana."}</p></div>
   <h3>Peso corporal</h3><div class="card" style="margin-top:0">${pw.length?`<b class="num" style="font-size:30px">${fmt(a??pw.at(-1).v)} kg</b><div class="mu">${a?"promedio de los últimos 7 días":"último registro"}</div>`:""}${line(pw,"kg")}<div class="set" style="grid-template-columns:1fr auto"><input id="kg" inputmode="decimal" placeholder="Peso de hoy (kg)" aria-label="Peso de hoy"><button class="pri" data-a="peso">Guardar</button></div><button class="link" data-a="pesos" style="margin-top:6px">Ver y corregir registros</button></div>
-  <h3>Fuerza por ejercicio</h3><div class="card" style="margin-top:0">${ex?`<select id="exSel" aria-label="Ejercicio">${done.map(e=>`<option value="${esc(e[0])}" ${e===ex?"selected":""}>${esc(e[1])}</option>`).join("")}</select>${line(sessions(ex[0]).map(x=>({d:x.d,v:score(x.s,ex[5])})),un)}<div class="mu">${ex[5]==="kg"?"Máximo estimado para una repetición, según la mejor serie.":"Mejor serie de cada sesión."}</div>`:`<p class="mu">Aparece al registrar el primer entrenamiento.</p>`}</div>`;
+  <h3>Fuerza por ejercicio</h3><div class="card" style="margin-top:0">${ex?`<select id="exSel" aria-label="Ejercicio">${done.map(e=>`<option value="${esc(e.id)}" ${e===ex?"selected":""}>${esc(e.n)}</option>`).join("")}</select>${line(sessions(ex.id).map(x=>({d:x.d,v:score(x.s,ex.t)})),un)}<div class="mu">${ex.t==="kg"?"Máximo estimado para una repetición, según la mejor serie.":"Mejor serie de cada sesión."}</div>`:`<p class="mu">Aparece al registrar el primer entrenamiento.</p>`}</div>`;
 }
 
 function render(anim){$("#main").innerHTML={hoy:vHoy,plan:vPlan,train:vTrain,prog:vProg}[tab]();$$("#nav [data-tab]").forEach(b=>b.classList.toggle("on",b.dataset.tab===tab));
@@ -154,11 +131,8 @@ $("#main").onclick=e=>{const b=e.target.closest("[data-a]");if(!b)return;const v
   copy(){const t=sum(it);copy(`Magro, ${curKey()}: ${it.map(i=>`${i.n} (${i.d})`).join("; ")}. Total: ${R(t.p)} de ${S.meta} g de proteína, ${R(t.k)} de ${S.kcal} kcal, ${R(t.c)} g de carbohidratos, ${R(t.f)} g de grasas.`)},
   planT(){planT=v;render()},have(){S.have=S.have.includes(v)?S.have.filter(x=>x!==v):[...S.have,v];save();render()},rec(){recipe(recipes[+v])},
   addDish(){const f=FOODS.find(x=>x.n===dish),a=v===""?null:adds(35-f.p)[+v],l=[entry(f,1,`Mediana (${f.g} g)`)];if(a)l.push(entry({n:a.n,u:"porción",g:a.g,k:a.k,p:a.p,c:a.c,f:a.f},1,a.d));put(l,key(today()),nowMom());toast("Registrado en Hoy");render()},
-  rout(){routine=v;render()},
-  addSet(){const i=$$("input",b.parentElement),t=b.dataset.t,kg=t==="kg"?num(i[0].value):0,r=R(num(i.at(-1).value)||0);if(kg==null||!r)return toast(t==="kg"?"Completar kilos y repeticiones":"Completar el valor");const d=S.train[key(today())]||={};(d[v]||=[]).push(t==="kg"?{kg,r}:{r});save();render();toast("Serie registrada")},
-  delSet(){const k=key(today()),d=S.train[k];if(!d?.[v])return;borrar(()=>{d[v].splice(+b.dataset.i,1);if(!d[v].length)delete d[v];if(!Object.keys(d).length)delete S.train[k]},"Serie eliminada");render()},pesos,
-  newEx,peso(){const n=num($("#kg").value);if(!n||n<30||n>300)return toast("Revisar el peso ingresado");S.peso[key(today())]=n;save();render();toast("Peso guardado")}
-}[b.dataset.a])?.()};
+  pesos,peso(){const n=num($("#kg").value);if(!n||n<30||n>300)return toast("Revisar el peso ingresado");S.peso[key(today())]=n;save();render();toast("Peso guardado")}
+}[b.dataset.a]||(()=>ENT[b.dataset.a]?.(v,b)))()};
 
 // PANEL
 let cam=null;const stop=()=>{if(cam){const c=cam;cam=null;c.reset()}};
@@ -284,9 +258,6 @@ function recipe(r){off=0;mom=nowMom();open(r.n,`<div class="card">${mac(r,1)}</d
 function pesos(){const l=Object.keys(S.peso).sort().reverse();open("Registros de peso",`<div class="two" style="grid-template-columns:1fr 1fr"><label style="margin-top:0">Fecha<input id="fd" type="date" max="${key(today())}" value="${key(today())}"></label><label style="margin-top:0">Peso (kg)<input id="kv" inputmode="decimal"></label></div><button class="pri w" id="ok">Guardar</button>${l.slice(0,60).map(d=>`<div class="set" style="grid-template-columns:1fr auto auto;align-items:center"><span>${new Date(d+"T12:00").toLocaleDateString("es-AR",{day:"numeric",month:"short",year:"numeric"})}</span><b class="num">${fmt(S.peso[d])} kg</b><button data-x="${esc(d)}">Quitar</button></div>`).join("")}`);
   $("#ok").onclick=()=>{const v=num($("#kv").value),d=$("#fd").value;if(!v||v<30||v>300||!/^\d{4}-\d\d-\d\d$/.test(d)||d>key(today()))return toast("Revisar fecha y peso");S.peso[d]=v;save();pesos();toast("Peso guardado")};
   $$("[data-x]").forEach(b=>b.onclick=()=>{borrar(()=>delete S.peso[b.dataset.x],"Peso eliminado");shut()})}
-function newEx(){open("Agregar ejercicio",`<label>Nombre<input id="n"></label><label>Tipo<select id="t"><option value="kg">Con peso</option><option value="rep">Peso corporal</option><option value="seg">Por tiempo</option></select></label><div class="two"><label>Series<input id="s" inputmode="numeric" value="3"></label><label>Máximo por serie<input id="h" inputmode="numeric" value="12"></label></div><button class="pri w" id="ok">Guardar</button>`);
-  $("#ok").onclick=()=>{const n=$("#n").value.trim(),h=R(num($("#h").value)||0),s=R(num($("#s").value)||0);if(!n||!h||!s)return toast("Completar los datos");S.exs.push(["x"+Date.now(),n,s,Math.max(1,R(h*.66)),h,$("#t").value,""]);save();shut()}}
-
 // OPEN FOOD FACTS
 const FLD="code,product_name,product_name_es,brands,nutriments,serving_quantity,serving_size,categories_tags",OFF="https://world.openfoodfacts.org";
 function fromOFF(x){const u=x.nutriments||{},v=a=>num(u[a+"_100g"]),k=v("energy-kcal")??(v("energy")!=null?v("energy")/4.184:null),p=v("proteins");if(k==null||p==null)return null;const q=num(x.serving_quantity)||0,g=q||100,z=g/100;
@@ -319,9 +290,9 @@ function calcular(){const up=Object.keys(S.peso).sort().at(-1);open("Calcular re
   $("#ok").onclick=()=>{if(!o)return toast("Completar los datos con valores válidos");S.kcal=o.k;S.meta=o.g;S.alto=o.h;S.edad=o.e;S.sexo=o.x;S.act=o.f;S.peso[key(today())]=o.p;save();shut();toast("Referencias actualizadas")}}
 
 // AJUSTES
-function settings(){open("Ajustes",`<label>Meta de proteína (g por día)<input id="me" inputmode="numeric" value="${S.meta}"></label><label>Referencia de calorías (kcal por día)<input id="kr" inputmode="numeric" value="${S.kcal}"></label><button class="w" id="calc">Calcular con mis datos</button><label>Hora en que empieza el día (0 a 12)<input id="co" inputmode="numeric" value="${S.corte}"></label><label>Peso máximo por mancuerna (kg)<input id="mx" inputmode="decimal" value="${S.maxkg}"></label><button class="pri w" id="ok">Guardar</button><h3>Copia de seguridad</h3><p class="mu">Los datos se guardan solo en este teléfono.</p><button class="w" id="ex">Exportar datos</button><button class="w" id="im">Restaurar copia</button><input id="fi" type="file" accept=".json,application/json" hidden><h3>Información</h3><p class="mu">Los valores de comidas caseras son estimados. Productos envasados: Open Food Facts, base abierta y colaborativa (licencia ODbL).</p>`);
+function settings(){open("Ajustes",`<label>Meta de proteína (g por día)<input id="me" inputmode="numeric" value="${S.meta}"></label><label>Referencia de calorías (kcal por día)<input id="kr" inputmode="numeric" value="${S.kcal}"></label><button class="w" id="calc">Calcular con mis datos</button><label>Hora en que empieza el día (0 a 12)<input id="co" inputmode="numeric" value="${S.corte}"></label><button class="pri w" id="ok">Guardar</button><h3>Copia de seguridad</h3><p class="mu">Los datos se guardan solo en este teléfono.</p><button class="w" id="ex">Exportar datos</button><button class="w" id="im">Restaurar copia</button><input id="fi" type="file" accept=".json,application/json" hidden><h3>Información</h3><p class="mu">Los valores de comidas caseras son estimados. Productos envasados: Open Food Facts, base abierta y colaborativa (licencia ODbL).</p>`);
   $("#calc").onclick=calcular;
-  $("#ok").onclick=()=>{const kr=R(num($("#kr").value)||0);if(kr<1200||kr>6000)return toast("Revisar la referencia de calorías");const a=R(num($("#me").value)||0),c=num($("#co").value),m=num($("#mx").value);if(a<20||a>300||c==null||c>12||!m)return toast("Revisar los valores");S.meta=a;S.kcal=kr;S.corte=Math.floor(c);S.maxkg=m;off=0;save();shut();toast("Ajustes guardados")};
+  $("#ok").onclick=()=>{const kr=R(num($("#kr").value)||0);if(kr<1200||kr>6000)return toast("Revisar la referencia de calorías");const a=R(num($("#me").value)||0),c=num($("#co").value);if(a<20||a>300||c==null||c>12)return toast("Revisar los valores");S.meta=a;S.kcal=kr;S.corte=Math.floor(c);off=0;save();shut();toast("Ajustes guardados")};
   $("#ex").onclick=exportar;
   $("#im").onclick=()=>$("#fi").click();$("#fi").onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const d=load(JSON.parse(await f.text()));if(!confirm("¿Reemplazar los datos actuales por los de la copia?"))return;S=d;save();shut();toast("Copia restaurada")}catch(x){toast("El archivo no es una copia válida")}}}
 async function copy(t){try{await navigator.clipboard.writeText(t);toast("Resumen copiado")}catch(e){prompt("Copiar el texto:",t)}}
