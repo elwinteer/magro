@@ -23,7 +23,8 @@ const FAM=[
 ["legumbre",/^(lentejas?|garbanzos?|porotos?|arvejas partidas|habas|soja text)|poroto/],
 ["verdura",/^(acelga|coliflor|espinaca|brocoli)/],
 ["salsa",/a la (crema|mostaza|criolla)|con salsa|braseada|mechada|curry/],
-["proteina",/tofu|seitan/]];
+["proteina",/tofu|seitan/],
+["carne",/^(pollo|pechuga|pata y muslo|carne|bifes?|lomo|cerdo|costilla|vacio|asado|matambre|peceto|cuadril|bondiola|pan de carne|cordero|pavo)\b/]];
 // Lo que acompaña a cada familia. Códigos de ACOMP
 const VA={mano:"ens",sopa:"pan",guiso:"pan ens",completo:"ens",palta:"pan huevo",lata:"arroz papa pasta ens pan huevo",pescado:"pure papa arroz ens",parrilla:"pure papa ens pan",frito:"pure papa arroz ens",fritura:"ens",
  pastasalsa:"carne pollo ens",arrozplato:"carne pollo ens",polenta:"carne ens",arroz:"pollo carne atun huevo ens",pasta:"pollo carne atun ens",tortilla:"ens pan",huevo:"papa arroz ens pan",
@@ -32,7 +33,7 @@ const VA={mano:"ens",sopa:"pan",guiso:"pan ens",completo:"ens",palta:"pan huevo"
 const TIPOFAM={fideos:"pasta",fresca:"pasta",rellena:"completo",noquis:"pastasalsa",arroz:"arroz",integral:"arroz",quinoa:"arroz",cuscus:"arroz",polenta:"polenta",legumbres:"legumbre"};
 function familia(f){const t=f.src&&tipo(f);if(TIPOFAM[t])return TIPOFAM[t];const n=norm(f.n).split(" · ")[0],[c]=clase(f);if(["Salsas y agregados","Bebidas","Snacks","Suplementos","Otros"].includes(c))return"nada";
   for(const[k,re]of FAM)if(re.test(n))return k==="condim"?"nada":k;
-  return c==="Verduras y guarniciones"?"verdura":c==="Carnes y pescados"||c==="Platos"&&f.cat&&f.p*4/f.k>.32?"carne":"otro"}
+  return c==="Verduras y guarniciones"?"verdura":c==="Carnes y pescados"||c==="Platos"&&f.cat&&f.p*4/f.k>.32?"carne":f.cat||f.src?"otro":"nada"}
 // Desayuno, merienda, aperitivo y comidas livianas
 const AV=/^avena(?! (con|nocturna))/;
 const DESAY={yogur:"avena banana manzana",avena:"yogur leche",cereal:"yogur leche",leche:"pan banana avena",infusion:"pan banana huevoD",queso:"panL",quesoblando:"panL banana",fiambre:"panL queso",pate:"panL",
@@ -60,6 +61,7 @@ function combina(f,m,ya=[]){const cl=clase(f)[1],chica=CHICAS.includes(m),n0=nor
   // Un plato fuera del almuerzo o la cena: solo se ajusta la cantidad
   if(chica||cl==="neutro")return new Set();
   let r=lista(VA[cl==="huevo"?"huevo":familia(f)]);
+  if(/ (con|y) pan\b/.test(n0))r.delete("pan");if(/^huevos? con (tomate y )?pan/.test(n0))r=lista("ens");
   for(const o of hay)if(plato(o)){const v=lista(VA[familia(o.g)]);r=new Set([...r].filter(x=>v.has(x)))}else if(o.cl==="pan")["pan","arroz","papa","pure","pasta"].forEach(x=>r.delete(x));
   return r}
 
