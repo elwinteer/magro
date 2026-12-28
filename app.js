@@ -38,8 +38,10 @@ function commit(e,ed){if(e.k>4000&&!confirm(`Son ${fmt(R(e.k))} kcal en un solo 
 // Búsqueda: primero lo que empieza igual, después el nombre y por último los sinónimos
 function find(list,q){const w=norm(q).split(/\s+/).filter(Boolean),j=w.join(" ");return list.map((f,i)=>{const n=norm(f.n),a=n+" "+norm(f.al||"");if(!w.every(x=>a.includes(x)))return null;return[f,(n.startsWith(j)?0:n.split(/[ ,]+/).some(x=>x.startsWith(w[0]))?1:n.includes(w[0])?2:3)*1e6+i]}).filter(Boolean).sort((a,b)=>a[1]-b[1]).map(x=>x[0])}
 // Productos argentinos incluidos en la app: [código, nombre, gramos por porción (0 = sin dato), kcal, prot, carb, grasas por 100 g]
-let prods=null,prodP=null;
-const loadProds=()=>prodP||=fetch("productos.json").then(r=>r.ok?r.json():[]).then(a=>prods=Array.isArray(a)?a:[]).catch(()=>{prodP=null;return[]});
+let prods=null,prodP=null,prodIdx=[];
+// Permite encontrar "Tallarín" o "Penne" buscando "fideos"
+const ALIAS={fideos:"fideos pasta",fresca:"fideos pasta fresca",rellena:"pasta rellena",integral:"arroz",legumbres:"legumbres"};
+const loadProds=()=>prodP||=fetch("productos.json").then(r=>r.ok?r.json():[]).then(a=>{prods=Array.isArray(a)?a:[];prodIdx=prods.map(p=>({n:p[1],al:ALIAS[tipo(fromProd(p))]||"",p}));return prods}).catch(()=>{prodP=null;return[]});
 const uSrv=(t,g)=>{const m=String(t||"").match(/(\d+(?:[.,]\d+)?)\s*(?:unidad|galletit|u\b|un\b|rebanad|feta|bombon|alfajor|barrita|tostad|rodaja|caramelo|bizcoch)/i),n=m&&num(m[1]);return n&&g?g/n:0};
 const fromProd=([,n,s,k,p,c,f,tags,x,un])=>{const g=s||100,z=g/100;return{n,u:"porción",g,k:k*z,p:p*z,c:c*z,f:f*z,src:1,tags:tags||"",...Object.fromEntries(EXT.map((e,i)=>[e,x?.[i]]).filter(e=>e[1]!=null).map(([e,v])=>[e,v*z])),...(un&&s?{uw:s/un}:{})}};
 
@@ -168,7 +170,7 @@ function history(){const m=new Map();Object.keys(S.log).sort().forEach(d=>S.log[
 function drawList(el,fs,empty){el.innerHTML=fs.map((f,i)=>item({n:f.n,d:porTxt(f),p:f.p,k:f.k,c:f.c||0,f:f.f||0},`data-i="${i}"`)).join("")||`<p class="mu" style="margin-top:16px">${empty}</p>`;el.onclick=e=>{const b=e.target.closest("[data-i]");if(b)pick(fs[+b.dataset.i])}}
 function register(){
   open(off?"Registrar en "+dl(curKey()):"Registrar",`<input id="q" type="search" placeholder="Buscar comida o producto" aria-label="Buscar"><div class="two" style="grid-template-columns:1fr 1fr 1fr"><button class="pri" id="scan">Escanear</button><button id="fr">Frase</button><button id="make">Crear</button></div><div id="sg"></div><div id="cb"></div><div id="res"></div><div id="pres"></div><button class="w" id="web" hidden>Buscar más en Open Food Facts</button><div id="wres"></div>`);
-  const drawProds=q=>{const el=$("#pres");if(!q||!prods?.length){el.innerHTML="";return}const m=find(prods.map(p=>({n:p[1],p})),q).slice(0,30).map(x=>fromProd(x.p));if(!m.length){el.innerHTML="";return}el.innerHTML="<h3>Productos envasados</h3><div></div>";drawList(el.lastChild,m,"")};
+  const drawProds=q=>{const el=$("#pres");if(!q||!prods?.length){el.innerHTML="";return}const m=find(prodIdx,q).slice(0,40).map(x=>fromProd(x.p));if(!m.length){el.innerHTML="";return}el.innerHTML="<h3>Productos envasados</h3><div></div>";drawList(el.lastChild,m,"")};
   if(!prods)loadProds().then(()=>{const i=$("#q");if(i)drawProds(norm(i.value.trim()))});
   const draw=()=>{const q=norm($("#q").value.trim()),h=history();$("#wres").innerHTML="";$("#web").hidden=!q;
     $("#sg").innerHTML=q?"":seg([["frec","Frecuentes"],["rec","Recientes"],["all","Categorías"],["mine","Propias"]],regT,"regT")+(regT==="all"?`<label>Categoría<select id="cat">${[...new Set(FOODS.map(f=>f.cat))].map(c=>`<option ${c===cat?"selected":""}>${c}</option>`).join("")}</select></label>`:"");if($("#cat"))$("#cat").onchange=e=>{cat=e.target.value;draw()};
@@ -200,10 +202,10 @@ function tipo(f){if(f.t!=null)return TIPOS[f.t]?f.t:"";if(!f.src&&f.cat==="Carne
   if(f.src&&/instant noodle|instant-noodle|sopa|ensalada|salsa|gallet|tostad|alfajor|harina|flour|leche|milk|bebida|drink|postre|dessert|barra|snack|inflad|puffed|crocant|cereal|copos|cake|risotto|listo|prepared|fideos? instant|pasta de |pasta mani|vinagre|aceite/.test(a)&&!/polenta/.test(n))return"";
   const dry=!f.src||k>=290&&gr<9;
   if(/polenta/.test(a))return dry?"polenta":"";if(/quinoa|quinua/.test(a))return dry?"quinoa":"";if(/cuscus|couscous|cous cous/.test(a))return dry?"cuscus":"";
-  if(/noqui|gnocchi/.test(a))return k>=290?"":"noquis";
+  if(/noqui|gnocchi/.test(a))return k>=300?(/pastas/.test(a)?"fideos":""):"noquis";
   if(/raviol|sorrentin|capelet|tortelet|agnolot|panzott|canelon|stuffed-pasta/.test(a))return k>=130?"rellena":"";
   if(/arroz|rices/.test(a))return dry?(/integral|brown/.test(a)?"integral":"arroz"):"";
-  if(/fideo|spag|espag|tallarin|tirabuz|mostachol|macarr|penne|fus+il|codito|monito|rigat|cintas|foratin|municion|dedalit|cabello de angel|linguin|fet+uc|lasagn|lasan|pastas|\bpasta\b|noodles/.test(a))return dry?"fideos":k>=190&&gr<9?"fresca":"";
+  if(/fideo|spag|espag|tallarin|tirabuz|mostachol|macarr|penne|fus+il|codito|monito|rigat|cintas|foratin|municion|dedalit|cabello de angel|linguin|fet+uc|lasagn|lasan|pastas|\bpasta\b|noodles/.test(a)){if(dry)return"fideos";if(k<190||gr>=9)return"";return!/fresc|fresh/.test(a)&&/matarazzo|lucchetti|luchetti|don vicente|marolio|favorita|terrabusi|canale|knorr|barilla|de cecco|molto|cica|bauza|arcor|dia\b|carrefour|coto/.test(a)?"fideos":"fresca"}
   if(/lenteja|garbanzo|poroto|arveja|legumes|lentils|chickpeas|beans|pulses/.test(a))return dry?"legumbres":"";return""}
 const rinde=f=>S.rinde[f.n]||TIPOS[tipo(f)]?.[1]||1;
 // Pasa gramos pesados (crudos o cocidos) a porciones del alimento, según cómo estén expresados sus valores
@@ -212,7 +214,7 @@ function pickSeco(f,ed){const t=tipo(f),M=t==="carne"?(f.src?150:f.g):250,Z={Chi
   open(f.n,`<p class="mu">${f.src?"Valores del producto, en crudo":"Valores estimados, en cocido"} · ${fmt(f.k/f.g*100,0)} kcal y ${fmt(f.p/f.g*100)} g de proteína cada 100 g</p><div class="seg"><button data-m="crudo">Pesado crudo</button><button data-m="cocido">Pesado cocido</button></div>
   <label><span id="gl"></span><input id="gr" inputmode="decimal"></label><div class="chips">${Object.keys(Z).map(x=>`<button data-z="${x}">${x}</button>`).join("")}</div><p class="ac num" id="eq" style="font-size:14px;margin-top:10px"></p><div class="card" id="pv"></div>${momSel()}
   <button class="pri w" id="ok">${ed?"Guardar cambio":"Registrar"}</button><label>Rendimiento: 100 g crudos equivalen a (g cocidos)<input id="ri" inputmode="decimal" value="${R(y*100)}"></label><p class="mu" style="margin-top:6px">Promedio para ${TIPOS[t][0].toLowerCase()}. Para mayor precisión, pesar una vez crudo y cocido: el valor queda guardado para este alimento.</p>
-  ${S.mine.some(m=>m.n===f.n)?`<div class="two"><button id="edt">Editar</button><button id="del">Quitar de propias</button></div>`:`<button class="w" id="keep">Guardar en propias</button>`}${f.src?`<button class="w" id="no">No requiere cocción</button>`:""}`);
+  ${S.mine.some(m=>m.n===f.n)?`<div class="two"><button id="edt">Editar</button><button id="del">Quitar de propias</button></div>`:`<button class="w" id="keep">Guardar en propias</button>`}${f.src?`<label>Tipo de alimento<select id="tp">${Object.entries(TIPOS).map(([k,x])=>`<option value="${k}" ${k===t?"selected":""}>${x[0]}</option>`).join("")}<option value="">No requiere cocción</option></select></label>`:""}`);
   const upd=w=>{$$("[data-m]").forEach(b=>b.classList.toggle("on",b.dataset.m===modo));$("#gl").textContent=modo==="crudo"?"Gramos en crudo":"Gramos ya cocido";if(w)$("#gr").value=R(g);
     $("#eq").textContent=modo==="crudo"?`Equivale a unos ${R(g*y)} g cocidos.`:`Equivale a unos ${R(g/y)} g en crudo.`;$("#pv").innerHTML=mac(f,aPorc(f,g,modo,y));const c=modo==="crudo"?g*y:g;$$("[data-z]").forEach(b=>b.classList.toggle("on",Math.abs(Z[b.dataset.z]-c)<3))};
   $$("[data-m]").forEach(b=>b.onclick=()=>{if(b.dataset.m===modo)return;modo=b.dataset.m;if(!edit)g=modo==="crudo"?g/y:g*y;S.modo=modo;save();upd(!edit)});
@@ -221,7 +223,7 @@ function pickSeco(f,ed){const t=tipo(f),M=t==="carne"?(f.src?150:f.g):250,Z={Chi
   $("#ri").onchange=e=>{const v=num(e.target.value);if(!v||v<50||v>800){e.target.value=R(y*100);return toast("Revisar el rendimiento")}y=v/100;S.rinde[f.n]=y;save();upd();toast("Rendimiento guardado")};
   bindMom();upd(1);
   $("#ok").onclick=()=>{if(!g)return toast("Completar los gramos");commit(entry(f,aPorc(f,g,modo,y),`${R(g)} g ${modo==="crudo"?"en crudo":"ya cocido"}`,{gr:g,modo}),ed)};
-  mineBtns(f);if($("#no"))$("#no").onclick=()=>{const x={...f,t:""};keep(x);pick(x,ed)}}
+  mineBtns(f);if($("#tp"))$("#tp").onchange=e=>{const x={...f,t:e.target.value};delete S.rinde[f.n];keep(x);pick(x,ed)}}
 function mineBtns(f){if($("#keep"))$("#keep").onclick=e=>{S.mine.unshift(f);save();e.target.disabled=true;e.target.textContent="Guardada"};
   if($("#edt"))$("#edt").onclick=()=>{const m=S.mine.find(m=>m.n===f.n);m.ing?builder(m):label({...m,nom:m.n,old:m.n})};
   if($("#del"))$("#del").onclick=()=>{borrar(()=>S.mine=S.mine.filter(m=>m.n!==f.n),"Quitada de propias");shut()}}
@@ -268,7 +270,7 @@ function builder(o){const m=o?o.ing.map(x=>({...x})):[];
   const draw=()=>{$("#l").innerHTML=m.map((x,i)=>`<div class="set" style="grid-template-columns:1fr 78px auto;align-items:center"><span>${esc(x.f.n)}${tipo(x.f)?`<br><button class="link" data-o="${i}" style="min-height:32px;font-size:14px">${x.modo==="crudo"?"Peso crudo":"Peso cocido"} ⇄</button>`:""}</span><input inputmode="decimal" data-g="${i}" value="${fmt(x.g).replace(/\./g,"")}" aria-label="Gramos de ${esc(x.f.n)}"><button data-x="${i}">Quitar</button></div>`).join("");
     $$("[data-g]").forEach(x=>x.oninput=()=>{m[x.dataset.g].g=num(x.value)||0;upd()});$$("[data-o]").forEach(x=>x.onclick=()=>{const y=m[x.dataset.o];y.modo=y.modo==="crudo"?"cocido":"crudo";draw()});$$("[data-x]").forEach(x=>x.onclick=()=>{m.splice(+x.dataset.x,1);draw()});upd()};
   const src=[...S.mine.filter(f=>f.n!==o?.n),...FOODS].filter(f=>f.g>0);let hits=[];loadProds();
-  $("#i").oninput=e=>{const q=e.target.value.trim();hits=q?[...find(src,q).slice(0,6),...find((prods||[]).map(p=>({n:p[1],p})),q).slice(0,6).map(x=>fromProd(x.p))]:[];$("#sr").innerHTML=hits.map((f,i)=>item({n:f.n,d:porTxt(f),p:f.p,k:f.k},`data-h="${i}"`)).join("")};
+  $("#i").oninput=e=>{const q=e.target.value.trim();hits=q?[...find(src,q).slice(0,6),...find(prodIdx,q).slice(0,6).map(x=>fromProd(x.p))]:[];$("#sr").innerHTML=hits.map((f,i)=>item({n:f.n,d:porTxt(f),p:f.p,k:f.k},`data-h="${i}"`)).join("")};
   $("#sr").onclick=e=>{const b=e.target.closest("[data-h]");if(!b)return;const {ing,...f}=hits[+b.dataset.h];m.push({f,g:f.g,modo:tipo(f)?"cocido":undefined});$("#i").value="";$("#sr").innerHTML="";draw()};
   $("#s").oninput=upd;draw();
   $("#ok").onclick=()=>{const n=$("#n").value.trim(),g=get();if(!n||!g.g)return toast("Completar nombre e ingredientes");const f={n,...g,ing:m};if(o)S.mine=S.mine.filter(x=>x.n!==o.n);keep(f);pick(f)}}
