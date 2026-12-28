@@ -1,0 +1,30 @@
+name: Publicar Magro
+on:
+  push: {branches: [main]}
+  schedule: [{cron: "23 7 * * 1"}]
+  workflow_dispatch:
+permissions: {contents: read, pages: write, id-token: write}
+concurrency: {group: pages, cancel-in-progress: false}
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    environment: {name: github-pages, url: "${{ steps.d.outputs.page_url }}"}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Productos argentinos
+        env: {OWNER: "${{ github.repository_owner }}", REPO: "${{ github.event.repository.name }}", EV: "${{ github.event_name }}"}
+        run: |
+          # parte de la lista ya publicada; la rehace si no existe o en la corrida semanal
+          curl -fsSL "https://$OWNER.github.io/$REPO/productos.json" -o previo.json && python3 -m json.tool previo.json >/dev/null && mv previo.json productos.json || rm -f previo.json
+          if [ ! -f productos.json ] || [ "$EV" != push ]; then
+            python3 tools/productos.py nuevo.json && mv nuevo.json productos.json || echo "::warning::No se pudo actualizar la lista de productos"
+          fi
+          mkdir sitio && cp -r ocr index.html style.css data.js frase.js etiqueta.js app.js zxing.js sw.js manifest.json icon.png sitio/
+          sed -i "s/__V__/$GITHUB_SHA/" sitio/sw.js
+          if [ -f productos.json ]; then cp productos.json sitio/; fi
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with: {path: sitio}
+      - id: d
+        uses: actions/deploy-pages@v4
