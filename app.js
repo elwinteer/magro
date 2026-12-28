@@ -105,9 +105,9 @@ function create(){open("Crear comida",`<p class="mu">Para productos envasados, a
 // Conecta el botón de foto; prev() conserva lo ya escrito y el código escaneado
 function foto(prev){$("#ph").onclick=()=>$("#ff").click();$("#ff").onchange=async e=>{const f=e.target.files[0];if(!f)return;const p=prev();
   open("Leyendo etiqueta",`<p class="mu">Puede demorar unos segundos. La primera vez se descarga el lector (unos 6 MB).</p>`);const el=$("#body").firstChild;let v=null;
-  try{v=await leerFoto(f)}catch(x){console.warn(x)}if(!el.isConnected)return;
+  try{v=await leerFoto(f,t=>{if(el.isConnected)el.textContent=t+". Puede demorar unos segundos."})}catch(x){console.warn(x)}if(!el.isConnected)return;
   if(!v||!v.n)return label({...p,file:f},v?"No se encontró la tabla nutricional. Probar con una foto más cercana, derecha y con buena luz, o completar a mano.":"No se pudo usar el lector. Revisar la conexión y reintentar, o completar a mano.");
-  label({...p,...v,file:f},v.ok?"Datos leídos de la foto. Comparar con la etiqueta antes de guardar.":"Lectura incompleta o con valores que no coinciden entre sí. Revisar cada número con la etiqueta.")}}
+  label({...p,...v,file:f},v.ok?"Datos leídos de la foto. Comparar con la etiqueta antes de guardar.":v.n===4&&v.g?"Tabla leída, con algún número dudoso. Compararlos con la etiqueta antes de guardar.":"Lectura incompleta. Completar lo que falta con la etiqueta.")}}
 let fotoURL=null;
 function label(o={},note=""){if(typeof o==="string")o={n:o};const nom=typeof o.n==="string"?o.n:o.nom||"",val=x=>o[x]==null?"":fmt(o[x],2).replace(/\./g,"");if(fotoURL){URL.revokeObjectURL(fotoURL);fotoURL=null}if(o.file)fotoURL=URL.createObjectURL(o.file);
   open("Datos de etiqueta",`${note?`<p class="ac" style="font-size:14px">${note}</p>`:""}${fotoURL?`<img src="${fotoURL}" alt="Foto de la etiqueta" style="width:100%;max-height:44vh;object-fit:contain;border-radius:12px;margin-top:10px;background:#000">`:""}<button class="w" id="ph">${fotoURL?"Usar otra foto":"Leer foto de la etiqueta"}</button><input id="ff" type="file" accept="image/*" hidden>
