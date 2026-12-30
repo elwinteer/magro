@@ -217,19 +217,13 @@ let tx=null;addEventListener("touchstart",e=>{tx=pila.length&&e.touches[0].clien
 // ARRANQUE
 let ultDia=key(today());const alDia=()=>{astros();PA.hora(reloj());const k=key(today());if(k!==ultDia){ultDia=k;if(!pila.length){off=0;ve("",900)}}else if(!pila.length&&tab==="hoy")anima({c:curvaDia(),bajo:6},900)};
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)alDia()});setInterval(()=>{if(!document.hidden)alDia()},6e4);
-// Entrada: las montañas forman la M, aparece el nombre y el terreno se convierte en el día. Un toque la saltea.
+// Entrada: solo el nombre, que pasa de grueso a delgado. Un toque la saltea.
 // No se muestra al actualizarse sola, con un entrenamiento en curso ni con movimiento reducido
 const letra=Promise.race([document.fonts?.load?.('700 60px "Instrument Sans"')||Promise.resolve(),new Promise(r=>setTimeout(r,700))]).catch(()=>{});
 function entrada(){let sin=false;try{sin=sessionStorage.getItem("sin-entrada");sessionStorage.removeItem("sin-entrada")}catch(e){}astros();
   if(sin||S.enc||danado||matchMedia("(prefers-reduced-motion:reduce)").matches){PA.pone({h:reloj()-1.2,H:428,now:0});letra.then(()=>ve("",2000));return}
-  const d=document.createElement("div"),noche=reloj()<6.2||reloj()>20.2;d.className="entrada"+(noche?" luna":"");d.setAttribute("aria-hidden","true");d.innerHTML=`<canvas></canvas><p>${[..."Magro"].map((l,i)=>`<i style="--i:${i};--d:${i-2}">${l}</i>`).join("")}</p>`;document.body.append(d);document.body.classList.add("ent0");
-  const H=PA.alto(),W=innerWidth,cv=$("#cv"),ag=d.firstChild,x=ag.getContext("2d");let listo=false,vive=true;
-  PA.pone({h:reloj()-9,H,now:16,lleno:1});const y0=PA.piso(),alto=Math.max(200,innerHeight-y0),ancho=cv.clientWidth;ag.width=ancho*2;ag.height=alto*2;x.scale(2,2);ag.style.cssText=`top:${y0}px;width:${ancho}px;height:${alto}px`;d.lastChild.style.top=`${PA.pico(.86)-20}px`;
-  // Reflejo en el agua: el mismo paisaje dado vuelta, en franjas que ondulan más cuanto más cerca
-  const fo=x.createLinearGradient(0,0,0,alto);fo.addColorStop(0,"rgba(20,26,48,.12)");fo.addColorStop(.35,"rgba(20,26,48,.42)");fo.addColorStop(.85,"rgba(20,26,48,.97)");fo.addColorStop(1,"#141a30");
-  let paso=1,ant=0,lentos=0;const refleja=ts=>{if(!vive)return;/* si el teléfono no llega, franjas más gruesas */if(ant&&ts-ant>30&&++lentos===6)paso=2.5;ant=ts;requestAnimationFrame(refleja);const D=cv.width/ancho;let y=0;while(y<alto){const f=paso,sy=y0-3-y*1.02;if(sy<f)break;const dx=Math.sin(y*.3/(1+y*.008)+ts*.0052)*(.8+y*.026)+Math.sin(y*.09-ts*.0031)*(.5+y*.018);x.drawImage(cv,0,(sy-f)*D,cv.width,f*D,dx-24,y,ancho+48,f+.5);y+=f}x.fillStyle=fo;x.fillRect(0,0,ancho,alto)};requestAnimationFrame(refleja);
-  const fin=()=>{if(listo)return;listo=true;d.classList.add("sale");document.body.classList.remove("ent0");setTimeout(()=>{vive=false;d.remove()},650);ve("",1350);const p=$("#pan");p.classList.add("entra");p.style.setProperty("--ex","0px");p.style.setProperty("--ey","34px");p.style.setProperty("--base","280ms")};
-  d.addEventListener("pointerdown",fin);
-  letra.then(()=>{if(listo)return;PA.ir({p:[[0,0],[46,0],[126,.86],[195,.3],[264,.86],[344,0],[392,0]],now:195,H,lleno:1,vuelo:.36,h:reloj(),rot:[]},1700);d.classList.add("va");setTimeout(fin,2500)})}
+  const d=document.createElement("div");d.className="entrada";d.setAttribute("aria-hidden","true");d.innerHTML=`<svg viewBox="0 0 390 200"><text x="195" y="128" text-anchor="middle">${[..."Magro"].map((l,i)=>`<tspan style="--i:${i}">${l}</tspan>`).join("")}</text></svg>`;document.body.append(d);document.body.classList.add("ent0");
+  PA.pone({h:reloj()-1.2,H:428,now:0});let listo=false;const fin=()=>{if(listo)return;listo=true;d.classList.add("sale");document.body.classList.remove("ent0");setTimeout(()=>d.remove(),500);ve("",1500);const p=$("#pan");p.classList.add("entra");p.style.setProperty("--ex","0px");p.style.setProperty("--ey","22px");p.style.setProperty("--base","180ms")};
+  d.addEventListener("pointerdown",fin);letra.then(()=>{if(listo)return;d.classList.add("va");setTimeout(fin,1900)})}
 entrada();
 if(danado)toast("Los datos no se pudieron leer. Se guardó una copia: restaurar la última exportada.");
