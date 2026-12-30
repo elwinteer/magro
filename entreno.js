@@ -87,8 +87,8 @@ async function pantalla(){try{if(S.enc&&!wake&&!document.hidden&&navigator.wakeL
 function soltar(){wake?.release?.().catch(()=>{});wake=null}
 document.addEventListener("visibilitychange",()=>{if(!document.hidden){pantalla();tic()}});
 function pitar(){try{const t=audio.currentTime;[0,.25,.5].forEach(d=>{const o=audio.createOscillator(),g=audio.createGain();o.frequency.value=880;g.gain.setValueAtTime(.25,t+d);g.gain.exponentialRampToValueAtTime(.001,t+d+.18);o.connect(g).connect(audio.destination);o.start(t+d);o.stop(t+d+.2)})}catch(e){}navigator.vibrate?.([200,100,200])}
-function tic(){const E=S.enc;if(!E||!E.rest)return;const q=Math.ceil((E.rest-Date.now())/1e3),d=$("#gd");
-  if(q<=0){if(!sono&&q>-5){sono=true;pitar()}E.rest=0;save();finDescanso();return}if(d)d.textContent=mmss(q)}
+function tic(){const E=S.enc;if(E&&D?.t0){const s=Math.round((Date.now()-D.t0)/1e3),b=$("#gd");if(b)b.textContent=mmss(s);if(s>=D.obj&&!D.son){D.son=1;pitar()}return}if(!E||!E.rest)return;const q=Math.ceil((E.rest-Date.now())/1e3),d=$("#gd");
+  if(q<=0){if(!sono&&q>-5){sono=true;pitar()}E.rest=0;save();finDescanso();return}if(d)d.textContent=mmss(q);const a=$("#ar");if(a)a.style.strokeDashoffset=100-q/E.dur*100}
 setInterval(tic,500);
 // Corregir o eliminar una serie
 function serie(day,id,i,volver){const s=S.train[day]?.[id]?.[i],x=ex(id);if(!s||!x)return atras();let e=s.e||2;open("Corregir serie",`<p class="mu">${esc(x.n)}, ${esc(fecha(day))}</p><div class="two">${x.t==="kg"?`<label>Kilos<input id="kg" inputmode="decimal" value="${fmt(s.kg,2)}"></label>`:""}<label>${x.t==="seg"?"Segundos":"Repeticiones"}<input id="re" inputmode="numeric" value="${s.r}"></label></div><div class="seg">${[1,2,3].map(v=>`<button data-f="${v}" class="${v===e?"on":""}">${ESF[v]}</button>`).join("")}</div><button class="pri w" id="ok">Guardar</button><button class="w" id="rm">Eliminar serie</button>`);
