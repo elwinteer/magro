@@ -1,5 +1,5 @@
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
-const KEY="magro-v1",DEF={v:4,meta:105,kcal:2350,hace:[1,1,1,1,1],pref:{},alto:0,edad:0,sexo:"",act:1.45,corte:8,maxkg:10,log:{},mine:[],have:[],peso:{},rut:{},barra:2,discos:[{kg:2.5,c:4},{kg:5,c:4}],desc:90,grad:true,lento:{},ses:{},enc:null,rinde:{},modo:"cocido",agua:{},aguaMeta:2000,combos:[],uni:{},bk:"",bkNo:"",train:{},exs:[]};
+const KEY="magro-v1",DEF={v:4,meta:105,kcal:2350,hace:[1,1,1,1,1],pref:{},alto:0,edad:0,sexo:"",act:1.45,corte:8,maxkg:10,log:{},mine:[],have:[],peso:{},brazo:{},rut:{},barra:2,discos:[{kg:2.5,c:4},{kg:5,c:4}],desc:90,grad:true,lento:{},ses:{},enc:null,rinde:{},modo:"cocido",agua:{},aguaMeta:2000,combos:[],uni:{},bk:"",bkNo:"",train:{},exs:[]};
 let S=structuredClone(DEF);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
 const norm=s=>String(s).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
