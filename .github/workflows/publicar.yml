@@ -23,7 +23,7 @@ jobs:
           # lista anterior sin clases: rehacerla una vez
           if ! python3 -c "import json,sys;sys.exit(not any(len(x)>10 for x in json.load(open('productos.json'))))"; then python3 tools/productos.py nuevo.json && mv nuevo.json productos.json; fi
           node tools/revisar.js productos.json || true
-          mkdir sitio && cp -r ocr index.html style.css data.js frase.js etiqueta.js entreno.js combina.js cuanto.js app.js paisaje.js pantallas.js letra.woff2 zxing.js sw.js manifest.json icon.png sitio/
+          mkdir sitio && cp -r ocr index.html style.css data.js frase.js etiqueta.js entreno.js combina.js cuanto.js app.js paisaje.js pantallas.js claude.js letra.woff2 zxing.js sw.js manifest.json icon.png sitio/
           sed -i "s/__V__/$GITHUB_SHA/g" sitio/sw.js sitio/index.html
           if [ -f productos.json ]; then cp productos.json sitio/; fi
       - uses: actions/configure-pages@v5
