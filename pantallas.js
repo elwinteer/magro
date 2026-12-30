@@ -217,13 +217,19 @@ let tx=null;addEventListener("touchstart",e=>{tx=pila.length&&e.touches[0].clien
 // ARRANQUE
 let ultDia=key(today());const alDia=()=>{astros();PA.hora(reloj());const k=key(today());if(k!==ultDia){ultDia=k;if(!pila.length){off=0;ve("",900)}}else if(!pila.length&&tab==="hoy")anima({c:curvaDia(),bajo:6},900)};
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)alDia()});setInterval(()=>{if(!document.hidden)alDia()},6e4);
-// Entrada: solo el nombre, que pasa de grueso a delgado. Un toque la saltea.
+// Entrada: una rodaja de naranja entra rodando, deja las letras a su paso y queda como la «o». Un toque la saltea.
 // No se muestra al actualizarse sola, con un entrenamiento en curso ni con movimiento reducido
 const letra=Promise.race([document.fonts?.load?.('700 60px "Instrument Sans"')||Promise.resolve(),new Promise(r=>setTimeout(r,700))]).catch(()=>{});
+const lerp0=(a,b,p)=>a+(b-a)*p,NARANJA=`<circle r="30" fill="#ff9a3d"/><circle r="25.6" fill="#fff1da"/>${[...Array(8)].map((_,i)=>`<path transform="rotate(${i*45+22.5})" d="M0 -3.6L6.9 -20.4Q0 -24.6 -6.9 -20.4Z" fill="#ffae55" stroke="#ffae55" stroke-width="2" stroke-linejoin="round"/>`).join("")}`;
 function entrada(){let sin=false;try{sin=sessionStorage.getItem("sin-entrada");sessionStorage.removeItem("sin-entrada")}catch(e){}astros();
   if(sin||S.enc||danado||matchMedia("(prefers-reduced-motion:reduce)").matches){PA.pone({h:reloj()-1.2,H:428,now:0});letra.then(()=>ve("",2000));return}
-  const d=document.createElement("div");d.className="entrada";d.setAttribute("aria-hidden","true");d.innerHTML=`<svg viewBox="0 0 390 200"><text x="195" y="128" text-anchor="middle">${[..."Magro"].map((l,i)=>`<tspan style="--i:${i}">${l}</tspan>`).join("")}</text></svg>`;document.body.append(d);document.body.classList.add("ent0");
-  PA.pone({h:reloj()-1.2,H:428,now:0});let listo=false;const fin=()=>{if(listo)return;listo=true;d.classList.add("sale");document.body.classList.remove("ent0");setTimeout(()=>d.remove(),500);ve("",1500);const p=$("#pan");p.classList.add("entra");p.style.setProperty("--ex","0px");p.style.setProperty("--ey","22px");p.style.setProperty("--base","180ms")};
-  d.addEventListener("pointerdown",fin);letra.then(()=>{if(listo)return;d.classList.add("va");setTimeout(fin,1900)})}
+  const d=document.createElement("div");d.className="entrada";d.setAttribute("aria-hidden","true");d.innerHTML=`<svg viewBox="0 0 390 200">${[..."Magr"].map(l=>`<text y="126">${l}</text>`).join("")}<g><g>${NARANJA}</g><path class="hoja" d="M0 -30C2 -43 14 -47 25 -44C22 -33 12 -27 0 -30Z"/></g></svg>`;document.body.append(d);document.body.classList.add("ent0");
+  PA.pone({h:reloj()-1.2,H:428,now:0});let listo=false,fuera=false;const fin=()=>{if(listo)return;listo=true;d.classList.add("sale");document.body.classList.remove("ent0");setTimeout(()=>{d.remove();fuera=true},500);ve("",1500);const p=$("#pan");p.classList.add("entra");p.style.setProperty("--ex","0px");p.style.setProperty("--ey","22px");p.style.setProperty("--base","180ms")};
+  d.addEventListener("pointerdown",fin);letra.then(()=>{if(listo)return;
+    // Todo sale de la posición de la naranja: gira lo que avanza y cada letra aparece cuando pasa
+    const ls=[...d.querySelectorAll("text")],[g,ru]=[d.querySelector("g"),d.querySelector("g g")],ho=d.querySelector(".hoja"),R0=30,an=ls.map(l=>l.getComputedTextLength()-3.2),tot=an.reduce((a,v)=>a+v,0)+R0*2;let x=193-tot/2;const xs=an.map(v=>{const a=x;x+=v;return a}),fx=x+R0+5.5,x0=-60,lim=v=>Math.max(0,Math.min(1,v)),bz=p=>1-(1-p)**3.2,reb=p=>1+2.4*(p-1)**3+1.4*(p-1)**2;ls.forEach((l,i)=>l.setAttribute("x",xs[i]));
+    const pinta=d.pinta=ms=>{const a=bz(lim(ms/1200)),v=ms>1200?Math.sin(lim((ms-1200)/420)*Math.PI*2)*(1-lim((ms-1200)/420))*2.4:0,cx=lerp0(x0,fx,a)+v;g.setAttribute("transform",`translate(${cx} ${126-R0+1.5})`);ru.setAttribute("transform",`rotate(${(cx-fx)/R0*57.3})`);
+      ls.forEach((l,i)=>{const p=lim((cx-xs[i]-an[i]*.35)/62),q=1-(1-p)**3;l.style.opacity=lim(p*1.8);l.setAttribute("transform",`translate(0 ${(1-q)*20})`)});const h=lim((ms-1140)/380);ho.setAttribute("transform",`scale(${h?reb(h):0})`)};
+    d.classList.add("va");let t0=0;const cuadro=ts=>{if(fuera)return;t0||=ts;pinta(ts-t0);if(ts-t0<1750)requestAnimationFrame(cuadro)};requestAnimationFrame(cuadro);setTimeout(fin,2050)})}
 entrada();
 if(danado)toast("Los datos no se pudieron leer. Se guardó una copia: restaurar la última exportada.");
