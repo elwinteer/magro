@@ -126,7 +126,9 @@ function deClaude(t){const m=String(t||"").match(/MAGRO1\s*(\{[\s\S]*\})/);if(!m
     const f={n,u:"porción",g:b[0],k:b[1],p:b[2],c:b[3],f:b[4],src:1,t:""};for(const q of EXT)if(N0(x[q])!=null)f[q]=x[q];if(N0(x.uw)>0&&x.uw<=1500)f.uw=x.uw;return itm(f,{q:1})}).filter(Boolean);return l.length?l:null}
 function pega(t){const l=deClaude(t);if(!l)return false;BU="";pila=pila.filter(p=>p.v!=="claude");carga(l,l.length>1?"Del plato":l[0].f.n);arriba().deC=1;ve("",1100);return true}
 async function pegar(){let t="";try{t=await navigator.clipboard.readText()}catch(e){const p=arriba();if(p?.v==="claude"){p.mano=1;ve("",300);$("#pg")?.focus()}return}if(!pega(t))toast("No hay un resultado de Claude copiado")}
-const abreC=(h="")=>{const a=document.createElement("a");a.href=PAGC+h;a.target="_blank";a.rel="noopener";document.body.append(a);a.click();a.remove()};
+// El terreno de este momento viaja en el enlace: la página de Claude arranca con el mismo paisaje y el salto se nota menos
+const cieloC=()=>{const c=curvaDia();return"-"+[R(c.now),...c.p.slice(0,24).flatMap(([x,y])=>[R(x),R(y*100)])].map(v=>Math.max(0,v)).join("-")};
+const abreC=(h="")=>{const a=document.createElement("a");a.href=PAGC+(h||"#foto")+cieloC();a.target="_blank";a.rel="noopener";document.body.append(a);a.click();a.remove()};
 // Un solo toque: abre Claude y deja preparada la pantalla para pegar al volver
 const plato=()=>{va("claude");abreC()},corrigeC=p=>{pila=pila.filter(q=>q!==p);va("claude",{h:"#corregir"});abreC("#corregir")};
 const aBuscar=()=>{BU="";va("busca",{},900)};
