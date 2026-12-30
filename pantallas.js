@@ -217,5 +217,14 @@ let tx=null;addEventListener("touchstart",e=>{tx=pila.length&&e.touches[0].clien
 // ARRANQUE
 let ultDia=key(today());const alDia=()=>{astros();PA.hora(reloj());const k=key(today());if(k!==ultDia){ultDia=k;if(!pila.length){off=0;ve("",900)}}else if(!pila.length&&tab==="hoy")anima({c:curvaDia(),bajo:6},900)};
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)alDia()});setInterval(()=>{if(!document.hidden)alDia()},6e4);
-astros();PA.pone({h:reloj()-1.2,H:428,now:0});(document.fonts?.ready||Promise.resolve()).then(()=>ve("",2000));
+// Entrada: las montañas forman la M, aparece el nombre y el terreno se convierte en el día. Un toque la saltea.
+// No se muestra al actualizarse sola, con un entrenamiento en curso ni con movimiento reducido
+const letra=Promise.race([document.fonts?.load?.('700 60px "Instrument Sans"')||Promise.resolve(),new Promise(r=>setTimeout(r,700))]).catch(()=>{});
+function entrada(){let sin=false;try{sin=sessionStorage.getItem("sin-entrada");sessionStorage.removeItem("sin-entrada")}catch(e){}astros();
+  if(sin||S.enc||danado||matchMedia("(prefers-reduced-motion:reduce)").matches){PA.pone({h:reloj()-1.2,H:428,now:0});letra.then(()=>ve("",2000));return}
+  const d=document.createElement("div");d.className="entrada";d.setAttribute("aria-hidden","true");d.innerHTML=[..."Magro"].map((l,i)=>`<span><i style="--i:${i}">${l}</i></span>`).join("");document.body.append(d);document.body.classList.add("ent0");
+  let listo=false;const fin=()=>{if(listo)return;listo=true;d.classList.add("sale");document.body.classList.remove("ent0");setTimeout(()=>d.remove(),600);ve("",1300);const p=$("#pan");p.classList.add("entra");p.style.setProperty("--ex","0px");p.style.setProperty("--ey","34px");p.style.setProperty("--base","260ms")};
+  d.addEventListener("pointerdown",fin);const H=PA.alto();PA.pone({h:reloj()-1,H,now:195,lleno:1});
+  letra.then(()=>{if(listo)return;PA.ir({p:[[0,0],[46,0],[126,.86],[195,.3],[264,.86],[344,0],[392,0]],now:195,H,lleno:1,h:reloj(),rot:[]},1050);d.style.top=`${PA.piso()+34}px`;d.classList.add("va");setTimeout(fin,1550)})}
+entrada();
 if(danado)toast("Los datos no se pudieron leer. Se guardó una copia: restaurar la última exportada.");
